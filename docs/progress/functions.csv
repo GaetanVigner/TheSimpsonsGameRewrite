@@ -20299,10 +20299,10 @@ address,module,kind,instructions,state,handler,file
 82445200,XDK D3D runtime,library,7,library,,
 82445220,XDK D3D runtime,library,7,library,,
 82445240,XDK D3D runtime,library,14,library,,
-82445278,XDK D3D runtime,library,111,library,,
+82445278,XDK D3D runtime,library,111,native,D3dState,xdk_ready_natives.cpp
 82445438,XDK D3D runtime,library,18,library,,
 82445480,XDK D3D runtime,library,62,library,,
-82445578,XDK D3D runtime,library,115,library,,
+82445578,XDK D3D runtime,library,115,native,D3dState,xdk_ready_natives.cpp
 82445748,XDK D3D runtime,library,18,library,,
 82445790,XDK D3D runtime,library,2,library,,
 82445798,XDK D3D runtime,library,5,library,,
@@ -65062,7 +65062,7 @@ address,module,kind,instructions,state,handler,file
 82A3FDF0,C runtime (CRT),library,24,library,,
 82A3FE50,C runtime (CRT),library,15,library,,
 82A3FE90,C runtime (CRT),library,15,native,CrtStrchr,crt_native.cpp
-82A3FED0,C runtime (CRT),library,9,library,,
+82A3FED0,C runtime (CRT),library,9,native,CrtWcslen,xdk_ready_natives.cpp
 82A3FEF8,C runtime (CRT),library,2,library,,
 82A3FF00,C runtime (CRT),library,15,library,,
 82A3FF40,C runtime (CRT),library,5,library,,
@@ -65112,7 +65112,7 @@ address,module,kind,instructions,state,handler,file
 82A41140,C runtime (CRT),library,24,library,,
 82A411A0,C runtime (CRT),library,35,library,,
 82A41230,C runtime (CRT),library,14,library,,
-82A41268,C runtime (CRT),library,8,library,,
+82A41268,C runtime (CRT),library,8,native,CrtWcscpy,xdk_ready_natives.cpp
 82A41288,C runtime (CRT),library,21,library,,
 82A412E0,C runtime (CRT),library,189,library,,
 82A415D8,C runtime (CRT),library,8,library,,
@@ -65182,7 +65182,7 @@ address,module,kind,instructions,state,handler,file
 82A42AE8,C runtime (CRT),library,68,library,,
 82A42BF8,C runtime (CRT),library,164,library,,
 82A42E88,C runtime (CRT),library,8,native,CrtFinite,crt_native.cpp
-82A42EA8,C runtime (CRT),library,17,library,,
+82A42EA8,C runtime (CRT),library,17,native,CrtIsnan,xdk_ready_natives.cpp
 82A42EF0,C runtime (CRT),library,53,library,,
 82A42FC8,C runtime (CRT),library,95,library,,
 82A43148,C runtime (CRT),library,11,library,,
@@ -65372,9 +65372,9 @@ address,module,kind,instructions,state,handler,file
 82A48AF8,C runtime (CRT),library,3,library,,
 82A48B08,C runtime (CRT),library,10,native,CrtSetExp,crt_native.cpp
 82A48B30,C runtime (CRT),library,6,native,CrtGetExp,crt_native.cpp
-82A48B48,C runtime (CRT),library,13,library,,
+82A48B48,C runtime (CRT),library,13,native,CrtAddExp,xdk_ready_natives.cpp
 82A48B80,C runtime (CRT),library,9,library,,
-82A48BA8,C runtime (CRT),library,33,library,,
+82A48BA8,C runtime (CRT),library,33,native,CrtSptype,xdk_ready_natives.cpp
 82A48C30,C runtime (CRT),library,57,library,,
 82A48D18,C runtime (CRT),library,45,library,,
 82A48DD0,C runtime (CRT),library,12,library,,
@@ -65792,7 +65792,7 @@ address,module,kind,instructions,state,handler,file
 82A5A510,C runtime (CRT),library,18,library,,
 82A5A558,C runtime (CRT),library,19,library,,
 82A5A5A8,C runtime (CRT),library,18,library,,
-82A5A5F0,C runtime (CRT),library,18,library,,
+82A5A5F0,C runtime (CRT),library,18,native,CrtMbtowc,xdk_ready_natives.cpp
 82A5A638,C runtime (CRT),library,18,library,,
 82A5A680,C runtime (CRT),library,37,library,,
 82A5A718,C runtime (CRT),library,20,library,,
@@ -80270,7 +80270,7 @@ address,module,kind,instructions,state,handler,file
 82CADF40,code 82Cxxxxx,game,13,recompiled,,
 82CADF78,code 82Cxxxxx,game,2,recompiled,,
 82CADF80,code 82Cxxxxx,game,17,native,CrtWcscmp,crt_native.cpp
-82CADFC8,code 82Cxxxxx,game,23,recompiled,,
+82CADFC8,code 82Cxxxxx,game,23,native,CrtWcsncpy,xdk_ready_natives.cpp
 82CAE028,code 82Cxxxxx,game,49,recompiled,,
 82CAE0F0,code 82Cxxxxx,game,95,recompiled,,
 82CAE270,code 82Cxxxxx,game,8,recompiled,,

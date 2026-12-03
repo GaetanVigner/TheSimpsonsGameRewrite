@@ -10,8 +10,8 @@
 <text class="v" x="792" y="85">317 of 317, opt-in</text>
 <text class="b" x="20" y="115">Graphics on any360::gfx</text>
 <rect x="300" y="100" width="480" height="20" rx="4" fill="#30363d"/>
-<rect x="300.0" y="100" width="422.0" height="20" rx="4" fill="#2da44e"/>
-<text class="v" x="792" y="115">284 of 323 GPU features, opt-in</text>
+<rect x="300.0" y="100" width="480.0" height="20" rx="4" fill="#2da44e"/>
+<text class="v" x="792" y="115">285 of 285 GPU features, opt-in</text>
 <text class="b" x="20" y="145">Host: loader, threads, window</text>
 <rect x="300" y="130" width="480" height="20" rx="4" fill="#30363d"/>
 <rect x="300.0" y="130" width="0.0" height="20" rx="4" fill="#2da44e"/>
@@ -21,7 +21,7 @@
 <rect x="300" y="160" width="480" height="20" rx="4" fill="#30363d"/>
 <rect x="300.0" y="160" width="2.0" height="20" rx="4" fill="#2da44e"/>
 <rect x="302.0" y="160" width="0.0" height="20" rx="4" fill="#1f6feb"/>
-<text class="v" x="792" y="175">22 of 58,125 functions (0.04%)</text>
+<text class="v" x="792" y="175">23 of 58,125 functions (0.04%)</text>
 <text class="h" x="20" y="222">The game's 81,874 functions, by module</text>
 <rect x="20" y="232" width="640" height="400" fill="#0d1117"/>
 <rect x="20.0" y="232.0" width="14.4" height="13.2" fill="#8957e5"/>
@@ -1094,7 +1094,7 @@
 <rect x="536.8" y="483.4" width="14.7" height="13.1" fill="#30363d"/>
 <rect x="552.1" y="483.4" width="14.7" height="13.1" fill="#30363d"/>
 <rect x="567.3" y="483.4" width="14.7" height="13.1" fill="#30363d"/>
-<rect x="475.8" y="387.8" width="106.8" height="109.3" fill="none" stroke="#0d1117" stroke-width="2"><title>code 82Cxxxxx: 1 native, 3,730 recompiled</title></rect>
+<rect x="475.8" y="387.8" width="106.8" height="109.3" fill="none" stroke="#0d1117" stroke-width="2"><title>code 82Cxxxxx: 2 native, 3,729 recompiled</title></rect>
 <text x="479.8" y="399.8" fill="#ffffff" font-size="10" paint-order="stroke" stroke="#0d1117" stroke-width="3">code 82Cxxxxx</text>
 <rect x="582.6" y="387.8" width="14.9" height="13.1" fill="#30363d"/>
 <rect x="598.1" y="387.8" width="14.9" height="13.1" fill="#30363d"/>
@@ -1162,7 +1162,7 @@
 <rect x="504.2" y="554.7" width="13.6" height="13.8" fill="#8957e5"/>
 <rect x="518.5" y="554.7" width="13.6" height="13.8" fill="#8957e5"/>
 <rect x="532.7" y="554.7" width="13.6" height="13.8" fill="#8957e5"/>
-<rect x="475.8" y="497.1" width="71.0" height="72.0" fill="none" stroke="#0d1117" stroke-width="2"><title>XDK D3D runtime: 2 native, 1,634 library</title></rect>
+<rect x="475.8" y="497.1" width="71.0" height="72.0" fill="none" stroke="#0d1117" stroke-width="2"><title>XDK D3D runtime: 4 native, 1,632 library</title></rect>
 <rect x="475.8" y="569.1" width="13.6" height="12.0" fill="#8957e5"/>
 <rect x="490.0" y="569.1" width="13.6" height="12.0" fill="#8957e5"/>
 <rect x="504.2" y="569.1" width="13.6" height="12.0" fill="#8957e5"/>
@@ -1202,7 +1202,7 @@
 <rect x="577.2" y="530.8" width="14.6" height="10.7" fill="#8957e5"/>
 <rect x="592.3" y="530.8" width="14.6" height="10.7" fill="#8957e5"/>
 <rect x="546.9" y="542.1" width="14.6" height="10.7" fill="#8957e5"/>
-<rect x="546.9" y="497.1" width="60.6" height="56.3" fill="none" stroke="#0d1117" stroke-width="2"><title>C runtime (CRT): 16 native, 1,075 library</title></rect>
+<rect x="546.9" y="497.1" width="60.6" height="56.3" fill="none" stroke="#0d1117" stroke-width="2"><title>C runtime (CRT): 22 native, 1,069 library</title></rect>
 <rect x="607.5" y="497.1" width="12.5" height="13.5" fill="#30363d"/>
 <rect x="620.6" y="497.1" width="12.5" height="13.5" fill="#30363d"/>
 <rect x="633.7" y="497.1" width="12.5" height="13.5" fill="#30363d"/>
