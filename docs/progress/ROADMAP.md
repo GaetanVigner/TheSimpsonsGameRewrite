@@ -16,15 +16,10 @@ Still to do: make it the default renderer (today ReXGlue's Xenos emulation is), 
 
 - Anti-aliasing: host MSAA smooths the game's data buffers along with its colours (false outlines), so the title runs without it (`--any360_gpu_msaa=1`); it needs MSAA that tells data from colour, or supersampling.
 
-GPU features `any360::gfx` does not handle yet (39 of 323; none stops this title today, each is one a title may need):
+GPU features `any360::gfx` does not handle yet (0 of 285; none stops this title today, each is one a title may need):
 
 | Family | Features |
 |---|---|
-| command processor | MEM_WRITE_CNTR, COND_EXEC, EVENT_WRITE_CFL, DRAW_INDX_2_BIN, SET_STATE, SET_BIN_BASE_OFFSET, IM_STORE |
-| primitive types | kTriangleWithWFlags, kExplicitMajorModeForceStart, k2DCopyRectListV1, k2DCopyRectListV2, k2DCopyRectListV3, k2DFillRectList, k2DLineStrip, k2DTriStrip |
-| render features | tessellation |
-| texture formats | k_1_REVERSE, k_1, k_8_B, k_16_16_EDRAM, k_8_8_8_8_A, k_16_16_16_16_EDRAM, k_32, k_32_32, k_32_32_32_32, k_32_AS_8, k_32_AS_8_8, k_16_MPEG, k_16_16_MPEG, k_8_INTERLACED, k_32_AS_8_INTERLACED, k_32_AS_8_8_INTERLACED, k_16_INTERLACED, k_16_MPEG_INTERLACED, k_16_16_MPEG_INTERLACED, k_32_32_32_FLOAT, k_8_8_8_8_GAMMA_EDRAM, k_2_10_10_10_FLOAT_EDRAM |
-| vertex formats | kUndefined |
 
 ## 3. Any360 as the host
 
@@ -46,9 +41,9 @@ SDK code linked into the executable is not decompiled: Any360 provides the same 
 | Library range | Functions | Instructions | Replaced | Verified in the sandbox | Left |
 |---|---|---|---|---|---|
 | XDK D3DX and XGraphics (shader compiler) | 10,871 | 676,089 | 0 | 0 | 10,871 |
-| C runtime (CRT) | 1,091 | 54,874 | 16 | 0 | 1,075 |
+| C runtime (CRT) | 1,091 | 54,874 | 22 | 0 | 1,069 |
 | XDK audio (XAudio, XMA) | 1,430 | 54,273 | 0 | 0 | 1,430 |
-| XDK D3D runtime | 1,636 | 53,387 | 2 | 0 | 1,634 |
+| XDK D3D runtime | 1,636 | 53,387 | 4 | 0 | 1,632 |
 | XDK Xbox Live and voice (XOnline, XHV) | 756 | 30,487 | 0 | 0 | 756 |
 | XAPI (Win32 layer over the kernel and XAM) | 348 | 15,885 | 2 | 0 | 346 |
 | kernel import thunks | 96 | 220 | 0 | 0 | 96 |
@@ -62,7 +57,7 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 
 ## 5. Game code as portable C++
 
-58,103 of 58,125 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
+58,102 of 58,125 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
 
 | Module | Functions left | Instructions left | Rewritten | Verified |
 |---|---|---|---|---|
@@ -72,7 +67,7 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 | code 823xxxxx | 8,300 | 263,252 | 2 | 0 |
 | code 828xxxxx | 8,142 | 256,017 | 1 | 0 |
 | code 826xxxxx | 4,745 | 120,596 | 8 | 0 |
-| code 82Cxxxxx | 3,730 | 92,981 | 1 | 0 |
+| code 82Cxxxxx | 3,729 | 92,958 | 2 | 0 |
 | code 82Axxxxx | 2,705 | 106,094 | 0 | 0 |
 | code 824xxxxx | 945 | 51,037 | 0 | 0 |
 | code 82Bxxxxx | 762 | 51,575 | 1 | 0 |

@@ -9,12 +9,12 @@ Generated on 2026-12-03 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | Axis | Done | Of | Share | Notes |
 |---|---|---|---|---|
 | System calls on `any360::sys` | 317 | 317 | 100% | all eight groups, opt-in on `main` (built with `SIMPSONS_ANY360_DIR`): `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; levels, saves, sound and gamepad checked in game |
-| Graphics on `any360::gfx` (GPU features Any360 handles) | 284 | 323 | 88% | opt-in on `main` (built with `SIMPSONS_ANY360_DIR`): `--any360_gpu=true`; 60 FPS in gameplay and 30 on menus and loading screens (the game's own pacing), as with the runtime's GPU |
+| Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 285 | 100% | opt-in on `main` (built with `SIMPSONS_ANY360_DIR`): `--any360_gpu=true`; 60 FPS in gameplay and 30 on menus and loading screens (the game's own pacing), as with the runtime's GPU |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 22 | 58,125 | 0.04% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 20 | 16,228 | 0.1% | replaced as units, not decompiled |
+| Game functions rewritten in C++ | 23 | 58,125 | 0.04% | 0 more verified against the original in the sandbox |
+| Library functions (SDK, middleware) replaced | 28 | 16,228 | 0.2% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 7,521 | - | kept recompiled or relinked from the vendor's library, not rewritten |
-| Instructions of rewritten functions | 2,339 | 2,938,307 | 0.08% | PowerPC instructions of the original |
+| Instructions of rewritten functions | 2,686 | 2,938,307 | 0.09% | PowerPC instructions of the original |
 
 ## System calls
 
@@ -362,16 +362,16 @@ What `any360::gfx` handles of the Xbox 360 GPU (the same for every title; a titl
 
 | Family | Native | Not yet | Total |
 |---|---|---|---|
-| command processor | 43 | 7 | 50 |
-| primitive types | 11 | 8 | 19 |
-| render features | 54 | 1 | 55 |
+| command processor | 43 | 0 | 43 |
+| primitive types | 11 | 0 | 11 |
+| render features | 55 | 0 | 55 |
 | render target formats | 14 | 0 | 14 |
 | shader ALU scalar | 50 | 0 | 50 |
 | shader ALU vector | 30 | 0 | 30 |
 | shader control flow | 16 | 0 | 16 |
 | shader fetch | 9 | 0 | 9 |
-| texture formats | 42 | 22 | 64 |
-| vertex formats | 15 | 1 | 16 |
+| texture formats | 42 | 0 | 42 |
+| vertex formats | 15 | 0 | 15 |
 
 ## Game code
 
@@ -388,10 +388,10 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | code 822xxxxx | game | 10,170 | 208,106 | 0 | 0 | 10,170 | 0% |
 | code 826xxxxx | game | 4,753 | 121,328 | 8 | 0 | 4,745 | 0.2% |
 | code 82Axxxxx | game | 2,705 | 106,094 | 0 | 0 | 2,705 | 0% |
-| code 82Cxxxxx | game | 3,731 | 92,998 | 1 | 0 | 3,730 | 0.03% |
-| C runtime (CRT) | library | 1,091 | 54,874 | 16 | 0 | 1,075 | 1.5% |
+| code 82Cxxxxx | game | 3,731 | 92,998 | 2 | 0 | 3,729 | 0.05% |
+| C runtime (CRT) | library | 1,091 | 54,874 | 22 | 0 | 1,069 | 2.0% |
 | XDK audio (XAudio, XMA) | library | 1,430 | 54,273 | 0 | 0 | 1,430 | 0% |
-| XDK D3D runtime | library | 1,636 | 53,387 | 2 | 0 | 1,634 | 0.1% |
+| XDK D3D runtime | library | 1,636 | 53,387 | 4 | 0 | 1,632 | 0.2% |
 | code 82Bxxxxx | game | 763 | 51,772 | 1 | 0 | 762 | 0.1% |
 | code 824xxxxx | game | 945 | 51,037 | 0 | 0 | 945 | 0% |
 | Lua | middleware | 883 | 34,174 | 0 | 0 | 883 | 0% |
@@ -399,13 +399,15 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | XAPI (Win32 layer over the kernel and XAM) | library | 348 | 15,885 | 2 | 0 | 346 | 0.6% |
 | kernel import thunks | library | 96 | 220 | 0 | 0 | 96 | 0% |
 
-<details><summary>The 43 rewritten functions</summary>
+<details><summary>The 52 rewritten functions</summary>
 
 | Address | Module | Instructions | Handler | File |
 |---|---|---|---|---|
 | `823462F8` | code 823xxxxx | 9 | `-` | audio.cpp |
 | `823A0C08` | code 823xxxxx | 12 | `-` | subtitles.cpp |
 | `824324A8` | XAPI (Win32 layer over the kernel and XAM) | 4 | `-` | tick_count.cpp |
+| `82445278` | XDK D3D runtime | 111 | `D3dState` | xdk_ready_natives.cpp |
+| `82445578` | XDK D3D runtime | 115 | `D3dState` | xdk_ready_natives.cpp |
 | `82452018` | XDK D3D runtime | 45 | `-` | ring_wait.cpp |
 | `82453EB0` | XDK D3D runtime | 99 | `-` | frame_pacing.cpp |
 | `8268FAA8` | code 826xxxxx | 16 | `-` | physics_step.cpp |
@@ -435,17 +437,24 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `82A3EFB0` | C runtime (CRT) | 31 | `CrtStrstr` | crt_native.cpp |
 | `82A3F030` | C runtime (CRT) | 19 | `CrtStrncat` | crt_native.cpp |
 | `82A3FE90` | C runtime (CRT) | 15 | `CrtStrchr` | crt_native.cpp |
+| `82A3FED0` | C runtime (CRT) | 9 | `CrtWcslen` | xdk_ready_natives.cpp |
+| `82A41268` | C runtime (CRT) | 8 | `CrtWcscpy` | xdk_ready_natives.cpp |
 | `82A419A0` | C runtime (CRT) | 21 | `CrtStricmp` | crt_native.cpp |
 | `82A428E0` | C runtime (CRT) | 22 | `CrtStrrchr` | crt_native.cpp |
 | `82A42E88` | C runtime (CRT) | 8 | `CrtFinite` | crt_native.cpp |
+| `82A42EA8` | C runtime (CRT) | 17 | `CrtIsnan` | xdk_ready_natives.cpp |
 | `82A43B38` | C runtime (CRT) | 6 | `CrtGetExp` | crt_native.cpp |
 | `82A43B50` | C runtime (CRT) | 10 | `CrtSetExp` | crt_native.cpp |
 | `82A48B08` | C runtime (CRT) | 10 | `CrtSetExp` | crt_native.cpp |
 | `82A48B30` | C runtime (CRT) | 6 | `CrtGetExp` | crt_native.cpp |
+| `82A48B48` | C runtime (CRT) | 13 | `CrtAddExp` | xdk_ready_natives.cpp |
+| `82A48BA8` | C runtime (CRT) | 33 | `CrtSptype` | xdk_ready_natives.cpp |
+| `82A5A5F0` | C runtime (CRT) | 18 | `CrtMbtowc` | xdk_ready_natives.cpp |
 | `82AA2070` | Havok Physics | 60 | `-` | physics_step.cpp |
 | `82B74110` | code 82Bxxxxx | 197 | `XMemCpy` | crt_native.cpp |
 | `82B766A8` | XAPI (Win32 layer over the kernel and XAM) | 3 | `-` | freecam.cpp |
 | `82CADF80` | code 82Cxxxxx | 17 | `CrtWcscmp` | crt_native.cpp |
+| `82CADFC8` | code 82Cxxxxx | 23 | `CrtWcsncpy` | xdk_ready_natives.cpp |
 
 </details>
 
