@@ -23,6 +23,7 @@ set(SIMPSONS_SOURCES
     src/main.cpp
     src/audio.cpp
     src/crt_native.cpp
+    src/xdk_ready_natives.cpp
     src/draw_telemetry.cpp
     src/eye_shading.cpp
     src/frame_pacing.cpp

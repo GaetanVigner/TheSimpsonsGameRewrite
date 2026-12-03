@@ -7,7 +7,9 @@
 # scripted presses start a game from a fresh profile and must not touch the player's saves.
 #
 # A variant is extra arguments; "@exe:<name> " first runs another executable of the build folder (a "before" build
-# kept beside the new one). tools/any360-route.txt goes from the title screen into the first level (360 s).
+# kept beside the new one); "@env:NAME=VALUE" sets an environment variable for that launch only (an Any360 switch
+# read from the environment, such as ANY360_GPU_SPARSE=0). tools/any360-route.txt goes from the title screen into
+# the first level (360 s).
 #
 #   $r = (Get-Content tools\any360-route.txt)
 #   .\tools\any360-ab.ps1 -Variants @("--any360_xdk_verify=true $r") -Seconds 360 -Affinity 0xFF -Device NVIDIA
@@ -57,6 +59,9 @@ foreach ($v in $Variants) {
   }
   $exe = 'simpsons.exe'
   if ($v -match '^@exe:(\S+)') { $exe = $Matches[1] }
+  # @env:NAME=VALUE tokens: environment variables for this launch only.
+  $launchEnv = @([regex]::Matches($v, '@env:([A-Za-z_][A-Za-z0-9_]*)=(\S*)') | ForEach-Object { @{ Name = $_.Groups[1].Value; Value = $_.Groups[2].Value } })
+  foreach ($e in $launchEnv) { Set-Item "Env:$($e.Name)" $e.Value }
   $p = Start-Process -FilePath (Join-Path $Build $exe) -ArgumentList $arguments -WorkingDirectory $Build -WindowStyle Minimized -PassThru
   if ($Affinity) { $p.ProcessorAffinity = [IntPtr]$Affinity }  # every thread, those already started included
   for ($i = 0; $i -lt $Seconds -and -not $p.HasExited; $i++) {
@@ -71,6 +76,7 @@ foreach ($v in $Variants) {
     }
   }
   $run++
+  foreach ($e in $launchEnv) { Remove-Item "Env:$($e.Name)" -ErrorAction SilentlyContinue }
   if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force } else { "exited (code $($p.ExitCode))" }
   Start-Sleep -Seconds 2
   $log = Get-ChildItem $logs -Filter 'simpsons_*.log' | Where-Object { $before -notcontains $_.Name } | Sort-Object LastWriteTime | Select-Object -Last 1
