@@ -9,7 +9,12 @@
 // tools/d3d_names_map.py.
 #if SIMPSONS_ANY360
 
+#include <algorithm>
+#include <chrono>
+#include <cstdio>
+#include <intrin.h>
 #include <mutex>
+#include <vector>
 
 #include <rex/cvar.h>
 #include <rex/ppc.h>
@@ -74,7 +79,126 @@ SIMPSONS_BIND_READY(8244EEA8, D3dState<::any360::host::rexglue::xdk::d3d_state::
 SIMPSONS_BIND_READY(8244EF78, D3dState<::any360::host::rexglue::xdk::d3d_state::EndVizQuery>)
 SIMPSONS_BIND_READY(82444BD8, D3dState<::any360::host::rexglue::xdk::d3d_state::GpuBeginShaderConstantF4>)
 
+// The command buffer's segments and the ring (Any360's d3d_draw.h, D6 on this title's layout), behind
+// simpsons_ring_natives as well: SegmentEnd (sub_82457210), SegmentClose (sub_82457B40), KickOff (sub_824572F8,
+// Any360's SegmentSubmit) and AddCallsToPrimaryBuffer (sub_82456E68, Any360's RingSubmit: the segment handed to the
+// command processor directly). The kick (sub_82457CC8) stays this title's: the port's guard of its result.
+REXCVAR_DEFINE_BOOL(simpsons_ring_natives, false, "Any360",
+                    "With simpsons_ready_natives: the command buffer's segments and the ring's submit run natively");
+extern "C" void sub_82456E68(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_824572F8(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_824578C0(PPCContext& __restrict ctx, uint8_t* base);
+namespace {
+bool RingNativesOn() {
+  static const bool on = [] {
+    if (!ReadyNativesOn() || !REXCVAR_GET(simpsons_ring_natives)) return false;
+    ::any360::host::rexglue::d3d_draw::Runtime& rt = ::any360::host::rexglue::d3d_draw::g_runtime;
+    rt.ring_submit = &sub_82456E68;
+    rt.segment_submit = &sub_824572F8;
+    rt.segment_room = &sub_824578C0;
+    return true;
+  }();
+  return on;
+}
+// simpsons_ring_bench: each outermost call of the four runs Any360's natives or the title's code, the side drawn at
+// random, and the calls it makes to the four run on the same side; each call's time (TSC cycles, the bookkeeping of
+// the calls inside it taken out) goes to its function's side. Every 4096 calls of one, ring_bench.txt (in the working
+// directory) gets each one's calls and median ns on each side.
+REXCVAR_DEFINE_BOOL(simpsons_ring_bench, false, "Any360",
+                    "With simpsons_ring_natives: time the ring natives against the title's code, side drawn per call");
+struct RingBench {
+  const char* name;
+  std::mutex mutex;
+  uint64_t calls = 0;
+  std::vector<uint32_t> cycles[2];
+};
+RingBench g_ring_bench[4] = {{"SegmentEnd"}, {"SegmentClose"}, {"KickOff"}, {"AddCallsToPrimaryBuffer"}};
+std::mutex g_ring_clock_mutex;
+uint64_t g_ring_tsc0 = 0;
+std::chrono::steady_clock::time_point g_ring_time0;
+thread_local int t_ring_depth = 0;
+thread_local int t_ring_side = 0;
+thread_local uint64_t t_ring_overhead = 0;
+thread_local uint64_t t_ring_random = 0x9E3779B97F4A7C15ull;
+void WriteRingBench() {
+  double ns_per_cycle;
+  {
+    std::lock_guard<std::mutex> lock(g_ring_clock_mutex);
+    const double ns = double(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() -
+                                                                                 g_ring_time0).count());
+    ns_per_cycle = ns / double(__rdtsc() - g_ring_tsc0);
+  }
+  FILE* f = std::fopen("ring_bench.txt", "w");
+  if (!f) return;
+  std::fprintf(f, "TSC %.3f GHz\n", 1.0 / ns_per_cycle);
+  for (RingBench& b : g_ring_bench) {
+    std::lock_guard<std::mutex> lock(b.mutex);
+    double median[2] = {};
+    for (int side = 0; side < 2; ++side) {
+      std::vector<uint32_t> v = b.cycles[side];
+      if (v.empty()) continue;
+      std::nth_element(v.begin(), v.begin() + v.size() / 2, v.end());
+      median[side] = v[v.size() / 2] * ns_per_cycle;
+    }
+    std::fprintf(f, "%-24s %8llu calls: original %zu calls median %.1f ns, Any360 %zu calls median %.1f ns (%.2fx)\n",
+                 b.name, static_cast<unsigned long long>(b.calls), b.cycles[0].size(), median[0], b.cycles[1].size(),
+                 median[1], median[1] > 0 ? median[0] / median[1] : 0.0);
+  }
+  std::fclose(f);
+}
+template <int kIndex>
+void RingCall(PPCContext& ctx, uint8_t* base, ::any360::host::rexglue::GuestFunction original,
+              void (*handler)(PPCContext&, uint8_t*, ::any360::host::rexglue::GuestFunction)) {
+  static const bool bench = REXCVAR_GET(simpsons_ring_bench);
+  if (!bench) return handler(ctx, base, original);
+  const uint64_t t0 = __rdtsc();
+  {
+    static std::once_flag once;
+    std::call_once(once, [] {
+      std::lock_guard<std::mutex> lock(g_ring_clock_mutex);
+      g_ring_time0 = std::chrono::steady_clock::now();
+      g_ring_tsc0 = __rdtsc();
+    });
+  }
+  if (t_ring_depth == 0) {
+    t_ring_random ^= t_ring_random << 13;
+    t_ring_random ^= t_ring_random >> 7;
+    t_ring_random ^= t_ring_random << 17;
+    t_ring_side = int(t_ring_random >> 63);
+  }
+  const int side = t_ring_side;
+  const uint64_t overhead0 = t_ring_overhead;
+  ++t_ring_depth;
+  const uint64_t t1 = __rdtsc();
+  side ? handler(ctx, base, original) : original(ctx, base);
+  const uint64_t t2 = __rdtsc();
+  --t_ring_depth;
+  const uint64_t cycles = (t2 - t1) - (t_ring_overhead - overhead0);
+  RingBench& b = g_ring_bench[kIndex];
+  uint64_t call;
+  {
+    std::lock_guard<std::mutex> lock(b.mutex);
+    call = b.calls++;
+    if (b.cycles[side].size() < (1u << 18)) b.cycles[side].push_back(uint32_t(std::min<uint64_t>(cycles, 0xFFFFFFFF)));
+  }
+  if ((call & 4095) == 4095) WriteRingBench();
+  t_ring_overhead += (t1 - t0) + (__rdtsc() - t2);
+}
+}  // namespace
+#define SIMPSONS_BIND_RING(address, index, handler)                                                        \
+  extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
+  extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
+    if (!RingNativesOn()) return __imp__sub_##address(ctx, base);                                          \
+    RingCall<index>(ctx, base, &__imp__sub_##address, &::any360::host::rexglue::d3d_draw::handler);        \
+  }
+SIMPSONS_BIND_RING(82457210, 0, SegmentEndOrOriginal)
+SIMPSONS_BIND_RING(82457B40, 1, SegmentCloseOrOriginal)
+SIMPSONS_BIND_RING(824572F8, 2, SegmentSubmitOrOriginal)
+SIMPSONS_BIND_RING(82456E68, 3, RingSubmitOrOriginal)
+
 // Their cases of Any360's D3D self-test (on a copy of the device, against this title's own code).
+ANY360_D3D_CASE(segment_end, "Segment end (PM4)", __imp__sub_82457210, state::SegmentEndCase<false>);
+ANY360_D3D_CASE(segment_end_records, "Segment end (records)", __imp__sub_82457210, state::SegmentEndCase<true>);
 ANY360_D3D_CASE(reserve, "RingAlloc", __imp__sub_82457F50,
                 State<::any360::host::rexglue::xdk::d3d_state::Reserve, ::any360::host::rexglue::d3d::state::ReserveInputs>);
 ANY360_D3D_CASE(end_vertices, "EndVertices", __imp__sub_8244CEA0, EndVertices<&sub_824605C0>);
