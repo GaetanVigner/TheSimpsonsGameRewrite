@@ -1,6 +1,6 @@
 # The Simpsons Game: rewrite progress
 
-Generated on 2026-11-26 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
+Generated on 2026-12-03 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
 
 ![Progress](progress.svg)
 
@@ -9,7 +9,7 @@ Generated on 2026-11-26 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | Axis | Done | Of | Share | Notes |
 |---|---|---|---|---|
 | System calls on `any360::sys` | 317 | 317 | 100% | all eight groups, opt-in on `main` (built with `SIMPSONS_ANY360_DIR`): `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; levels, saves, sound and gamepad checked in game |
-| Graphics on `any360::gfx` (GPU features Any360 handles) | 283 | 323 | 88% | opt-in on `main` (built with `SIMPSONS_ANY360_DIR`): `--any360_gpu=true`; 60 FPS in gameplay and 30 on menus and loading screens (the game's own pacing), as with the runtime's GPU |
+| Graphics on `any360::gfx` (GPU features Any360 handles) | 284 | 323 | 88% | opt-in on `main` (built with `SIMPSONS_ANY360_DIR`): `--any360_gpu=true`; 60 FPS in gameplay and 30 on menus and loading screens (the game's own pacing), as with the runtime's GPU |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
 | Game functions rewritten in C++ | 22 | 58,125 | 0.04% | 0 more verified against the original in the sandbox |
 | Library functions (SDK, middleware) replaced | 20 | 16,228 | 0.1% | replaced as units, not decompiled |
@@ -370,7 +370,7 @@ What `any360::gfx` handles of the Xbox 360 GPU (the same for every title; a titl
 | shader ALU vector | 30 | 0 | 30 |
 | shader control flow | 16 | 0 | 16 |
 | shader fetch | 9 | 0 | 9 |
-| texture formats | 41 | 23 | 64 |
+| texture formats | 42 | 22 | 64 |
 | vertex formats | 15 | 1 | 16 |
 
 ## Game code

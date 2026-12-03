@@ -1,6 +1,6 @@
 {
  "title": "The Simpsons Game",
- "date": "2026-11-26",
+ "date": "2026-12-03",
  "system_calls": {
   "total": 317,
   "any360": 317,
@@ -11,7 +11,7 @@
  },
  "gpu_units": {
   "total": 323,
-  "native": 283,
+  "native": 284,
   "bound": true
  },
  "functions": {
