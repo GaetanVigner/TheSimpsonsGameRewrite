@@ -83,6 +83,20 @@ The whole game plays this way: levels, saves, sound, gamepad, split-screen co-op
 
 `--any360_fps_overlay=true` draws Any360's frame counter over the top-left corner of the picture (frames per second, frame time and the slowest of the last half second, median and 10% / 1% lows of the last 512 frames, GPU time a frame): the same for every game on `any360::gfx`, off by default and free when off. The Any360Launcher's Video options switch it on. In game, Any360's keys: F2 shows or hides it, F5 saves a screenshot, F6 profiles every thread, F8 records a GPU capture (docs/GFX.md in Any360).
 
+## Linux build on Any360
+
+Built on Any360 0.1.590 (8c1e068) on 2026-12-08: preset `linux-amd64-relwithdebinfo` with `-DSIMPSONS_ANY360_DIR`,
+ThinLTO and x86-64-v3 as the Linux release, staged as the release does (`simpsons`, the runtime's `.so` files,
+`native_shaders/`, `simpsons.toml`), for Any360's streaming container (`packaging/docker-stream` in Any360, with
+`XWAYLAND=1`: the runtime's window is a GTK window on X11). The log's first Any360 line names the version.
+
+- `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio` runs on Linux; the game reaches the
+  intro along `tools/any360-route.txt`.
+- `--any360_gpu=true` does not bind on Linux yet: Any360 looks for the runtime's SDL window and this runtime opens a
+  GTK one ("GPU binding failed, the runtime's GPU stays: window: the runtime has no visible SDL window to draw in").
+  The game runs on the runtime's GPU, whose frame rate and lows Any360 logs ("Any360: the runtime's GPU: ...").
+- Clone or fetch without upstream's tags (`--no-tags`): with them the SDK's version check stops the configure.
+
 ## Building
 
 As upstream's port, on Linux and Windows: [docs/LEGACY_README.md](docs/LEGACY_README.md) has upstream's page (requirements, installation from your ISO, configuration, building from source, known issues).
