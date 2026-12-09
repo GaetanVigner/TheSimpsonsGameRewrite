@@ -92,9 +92,11 @@ ThinLTO and x86-64-v3 as the Linux release, staged as the release does (`simpson
 
 - `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio` runs on Linux; the game reaches the
   intro along `tools/any360-route.txt`.
-- `--any360_gpu=true` does not bind on Linux yet: Any360 looks for the runtime's SDL window and this runtime opens a
-  GTK one ("GPU binding failed, the runtime's GPU stays: window: the runtime has no visible SDL window to draw in").
-  The game runs on the runtime's GPU, whose frame rate and lows Any360 logs ("Any360: the runtime's GPU: ...").
+- `--any360_gpu=true` binds on Linux since Any360 0.1.616: `any360::gfx` presents in the runtime's GTK window on X11
+  when the runtime has no SDL window. Without it the game runs on the runtime's GPU, whose frame rate and lows Any360
+  logs ("Any360: the runtime's GPU: ...").
+- On the Intel N100 (720p, no AA, uncapped, one launch each): `any360::gfx` 36.9 FPS (1% low 30.3), the runtime's
+  GPU 37.4. Before Any360 0.1.615 (guest loops through a program counter switch, slow on Mesa's Intel driver) it was 28.6.
 - Clone or fetch without upstream's tags (`--no-tags`): with them the SDK's version check stops the configure.
 
 ## Building
