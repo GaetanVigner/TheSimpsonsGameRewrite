@@ -17,6 +17,15 @@ function(rex_compute_version out_var)
     set(one_value FLOOR_MAJOR FLOOR_MINOR GIT_DESCRIBE_LONG GIT_DESCRIBE_EXACT BRANCH_NAME)
     cmake_parse_arguments(ARG "" "${one_value}" "" ${ARGN})
 
+    # A project built on the SDK may tag its own releases by date (v2026.11.26): such a tag is not an SDK version.
+    if(ARG_GIT_DESCRIBE_EXACT MATCHES "^v[0-9][0-9][0-9][0-9]+\\.")
+        set(ARG_GIT_DESCRIBE_EXACT "")
+    endif()
+    if(ARG_GIT_DESCRIBE_LONG MATCHES "^v[0-9][0-9][0-9][0-9]+\\.")
+        message(STATUS "rex_compute_version: '${ARG_GIT_DESCRIBE_LONG}' is a date tag, not an SDK version: ignored")
+        set(ARG_GIT_DESCRIBE_LONG "")
+    endif()
+
     if(NOT "${ARG_GIT_DESCRIBE_EXACT}" STREQUAL "")
         if(ARG_GIT_DESCRIBE_EXACT MATCHES "^v([0-9]+\\.[0-9]+(\\.[0-9]+)?(\\.[0-9]+)?)$")
             set(${out_var} "${CMAKE_MATCH_1}" PARENT_SCOPE)
@@ -101,6 +110,7 @@ function(rex_resolve_version out_var)
         COMMAND ${GIT_EXECUTABLE} describe --tags --exact-match
             --match "v[0-9]*.[0-9]*.[0-9]*"
             --exclude "*-*"
+            --exclude "v[0-9][0-9][0-9][0-9]*"
         WORKING_DIRECTORY "${ARG_SOURCE_DIR}"
         OUTPUT_VARIABLE describe_exact
         ERROR_QUIET
@@ -114,6 +124,7 @@ function(rex_resolve_version out_var)
         COMMAND ${GIT_EXECUTABLE} describe --tags --long
             --match "v[0-9]*.[0-9]*"
             --exclude "*-*"
+            --exclude "v[0-9][0-9][0-9][0-9]*"
         WORKING_DIRECTORY "${ARG_SOURCE_DIR}"
         OUTPUT_VARIABLE describe_long
         ERROR_QUIET
