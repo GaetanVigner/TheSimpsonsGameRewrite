@@ -53,7 +53,7 @@ Frame rate uncapped, the same route every launch (tools/any360-route.txt: menus,
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
 | **Game code** | 23 of 58,125 functions rewritten in C++ (0.04%) |
 
-Updated 2026-12-14, built and tested with Any360 0.1.751 (41d6beb6). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
+Updated 2026-12-14, built and tested with Any360 0.1.785 (988d8953). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
