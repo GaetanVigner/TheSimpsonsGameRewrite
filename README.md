@@ -1,29 +1,47 @@
-# The Simpsons Game Rewrite
+# The Simpsons Game (Xbox 360) — native PC recompilation (static recomp) on Any360
+
+**The Simpsons Game on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It follows [YesterMester's port](https://github.com/YesterMester/TheSimpsonsGameRecomp) (v0.0.6.5, for Linux, Steam Deck and Windows) and takes it one step further: off the Xbox 360 emulation layers, until nothing of the console or of the ReXGlue runtime is left under the game.
+
+[![Latest release](https://img.shields.io/github/v/release/GaetanVigner/TheSimpsonsGameRewrite?label=release)](https://github.com/GaetanVigner/TheSimpsonsGameRewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.751-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)
+
+## Screenshots
 
 <p align="center">
-<img src="docs/coop-any360.jpg" width="720" alt="Bart and Homer in split-screen co-op, drawn by Any360's Vulkan renderer"/>
+<img src="docs/coop-any360.jpg" width="49%" alt="The Simpsons Game Xbox 360 recompiled PC screenshot – Bart and Homer in split-screen co-op"/>
+<img src="docs/screenshots/land-of-chocolate-1440p.jpg" width="49%" alt="The Simpsons Game Xbox 360 recompiled PC screenshot – Homer in the Land of Chocolate at 2560x1440, Vulkan"/>
 </p>
 
-**The Simpsons Game (Xbox 360, 2007), statically recompiled to native PC code and rewritten, step by step, onto [Any360](https://github.com/GaetanVigner/Any360).** It follows [YesterMester's port](https://github.com/YesterMester/TheSimpsonsGameRecomp) (v0.0.6.5, for Linux, Steam Deck and Windows) and takes it one step further: off the Xbox 360 emulation layers, until nothing of the console or of the ReXGlue runtime is left under the game.
+Drawn by Any360's Vulkan renderer from our own runs of the recompiled game.
+
+## Play it
+
+1. Download the latest release: [https://github.com/GaetanVigner/TheSimpsonsGameRewrite/releases/latest](https://github.com/GaetanVigner/TheSimpsonsGameRewrite/releases/latest) (Windows x64; no game data in it).
+2. Dump your own copy of the game (see below) next to the executable, in `game\`.
+3. Launch it through [Any360Launcher](https://github.com/GaetanVigner/Any360Launcher), which finds your games, sets the options (resolution scale, frame rate, anti-aliasing, controls) and starts the port; or run the executable directly.
 
 **No game data and no game binaries are here.** You need your own copy of the Xbox 360 game; the game runs only with data installed from an ISO of your own disc.
 
-## Any360 against ReXGlue
+## Benchmark
 
-> **In the first level, uncapped, on an RTX 5070 Ti: Any360 runs 12% faster than ReXGlue's own runtime, with 1% lows 48% higher.**
->
-> | 5 launches each, alternating | Any360 | ReXGlue | Rank test (z) |
-> |---|---|---|---|
-> | **Average FPS** | **815.7** | 727.3 | +16.41 |
-> | **Median FPS** | **809.2** | 731.9 | |
-> | **10% low** | **725.9** | 659.7 | +15.67 |
-> | **1% low** | **598.0** | 404.4 | +16.41 |
-> | **Slowest frame of the worst period** | **7.4 ms** | 49.7 ms | -2.61 |
-> | **Private memory** | 2800 MB | **1703 MB** | |
->
-> 2026-11-26, Any360 `2f9a9d1`, all 16 logical processors (the runtime reopens a launch script's mask at start; `--any360_cpu_affinity` holds it from Any360 38dfaac on). Both sides uncapped (no vsync, no frame limiter, vblank at 1000 Hz). The ReXGlue side keeps Any360's input group only, for the input script that drives both. Any360 uses about 1.1 GB more memory. Method and raw logs: [docs/perf/archive/2026-11-26-any360-vs-rexglue](docs/perf/archive/2026-11-26-any360-vs-rexglue/README.md).
+Frame rate uncapped, the same route every launch (tools/any360-route.txt: menus, the opening cinematic, then the first level, Start every 60 s; 420 s a launch, the periods from 150 s on); RTX 5070 Ti, all 16 logical processors, Windows. Each column is one Any360 version, newest on the right; older columns are kept as measured. The lows are the frame rates of the 90th and 99th percentile frame times: the stutter an average hides.
 
-## Where the rewrite stands
+| | Any360 2f9a9d1 (2026-11-26) | Any360 0.1.751 (2026-12-13) |
+|---|---:|---:|
+| Average FPS | 815.7 | **806.3** |
+| Median FPS | 809.2 | **793.6** |
+| 10% low FPS | 725.9 | **726.9** |
+| 1% low FPS | 598.0 | **500.5** |
+| CPU (% of one core) | – | **252%** |
+| GPU busy | – | **51%** |
+| Private memory | 2.7 GB | **2.4 GB** |
+| Render resolution | 1280x720 (1x) | **1280x720 (1x)** |
+| Launches | 5 | **5** |
+| Raw runs | [logs](docs/perf/archive/2026-11-26-any360-vs-rexglue/README.md) | [logs](docs/perf/archive/2026-12-13-any360-0.1.751/README.md) |
+
+- Any360 2f9a9d1: the same launches against ReXGlue's own runtime and GPU: 727.3 FPS (median 731.9), 10% low 659.7, 1% low 404.4, 1.66 GB
+- Any360 0.1.751: at 2560x1440 (2x), 5 more launches: 477.0 FPS (median 477.6), 10% low 465.1, 1% low 407.2, CPU 151% of a core, GPU 99%, 2.61 GB
+
+## Progress
 
 <!-- progress:begin -->
 [![The Simpsons Game: rewrite progress](docs/progress/progress.svg)](docs/progress/PROGRESS.md)
@@ -31,14 +49,12 @@
 | | Where it stands |
 |---|---|
 | **System calls** | 317 of 317 on `any360::sys` (opt-in) |
-| **Graphics** | `any360::gfx`, a Vulkan renderer handling 283 of 323 Xbox 360 GPU features (opt-in) |
+| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 285 Xbox 360 GPU features (opt-in) |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
-| **Game code** | 22 of 58,125 functions rewritten in C++ (0.04%) |
+| **Game code** | 23 of 58,125 functions rewritten in C++ (0.04%) |
 
-Updated 2026-11-26. Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
+Updated 2026-12-14, built and tested with Any360 0.1.751 (41d6beb6). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
-
-## What this is
 
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
@@ -52,25 +68,27 @@ The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](ht
 
 Every system call, module and function, and what is missing in order: [docs/progress/PROGRESS.md](docs/progress/PROGRESS.md), [docs/progress/ROADMAP.md](docs/progress/ROADMAP.md).
 
-## Any360
+## Built on
 
-[Any360](https://github.com/GaetanVigner/Any360) is the toolkit this rewrite is built on: a system layer, a renderer and a library of native functions written once for every Xbox 360 game, with the tools that measure how much of a game runs on them. A game is a test bench for it, not its target: what one game needed is there for the next, and each piece is checked in the games before it is trusted.
+- **[Any360](https://github.com/GaetanVigner/Any360)**, the runtime: a system layer, a Vulkan renderer and a library of native functions written once for every Xbox 360 game, with the tools that measure how much of a game runs on them. A game is a test bench for it, not its target: what one game needed is there for the next.
+  - **`any360::sys`**: the console's system calls (files, threads, memory, profile and saves, audio with a native XMA decoder, input), each tested against the reference runtime.
+  - **`any360::gfx`**: the Xbox 360 GPU's command stream drawn by a Vulkan renderer (resolution scale, host anti-aliasing, frame rates above the console's).
+  - **`any360::xdk`**: the functions games link from the XDK, each with a reference model, unit tests and a benchmark, compared with the game's own code in game before it is bound.
+- **[Any360Launcher](https://github.com/GaetanVigner/Any360Launcher)**, the launcher: one place to find, configure and start every Any360 game.
 
-- **`any360::sys`**: the console's system calls (files, threads, memory, profile and saves, audio with a native XMA decoder, input), each tested against the reference runtime.
-- **`any360::gfx`**: the Xbox 360 GPU's command stream drawn by a Vulkan renderer (resolution scale, host anti-aliasing, frame rates above the console's).
-- **`any360::xdk`**: the functions games link from the XDK (the C runtime's `memcpy`, `memmove`, `memset`, the vector copy), each with a reference model, unit tests and a benchmark, and compared with the game's own code on every call in game before it is bound.
-
-The games rewritten on it, each with the same report of where it stands:
+The other Xbox 360 games recompiled on Any360, each with the same report:
 
 - [Crackdown](https://github.com/GaetanVigner/CrackdownRewrite)
 - [The Simpsons Game](https://github.com/GaetanVigner/TheSimpsonsGameRewrite) (this repository)
 - [Test Drive Unlimited](https://github.com/GaetanVigner/TDURewrite)
 - [Call of Duty: Black Ops](https://github.com/GaetanVigner/CoDBoRewrite)
 - [Mirror's Edge](https://github.com/GaetanVigner/MirrorsEdgeRewrite)
+- [WWE SmackDown vs. Raw 2009](https://github.com/GaetanVigner/SvR2009Rewrite)
+- [Split/Second](https://github.com/GaetanVigner/SplitSecondRewrite)
 
-How it is designed and how far it is: [the project page](https://github.com/GaetanVigner/Any360), [its progress](https://github.com/GaetanVigner/Any360/blob/main/docs/progress.svg), [the rule native functions follow](https://github.com/GaetanVigner/Any360/blob/main/docs/NATIVE_FUNCTIONS.md).
+How Any360 is designed and how far it is: [the project page](https://github.com/GaetanVigner/Any360), [its progress](https://github.com/GaetanVigner/Any360/blob/main/docs/progress.svg), [the rule native functions follow](https://github.com/GaetanVigner/Any360/blob/main/docs/NATIVE_FUNCTIONS.md).
 
-## Running it on Any360
+## Running it
 
 Any360 is optional here: without it the build is upstream's. Build with an Any360 checkout, then launch with both bindings:
 
@@ -83,23 +101,7 @@ The whole game plays this way: levels, saves, sound, gamepad, split-screen co-op
 
 `--any360_fps_overlay=true` draws Any360's frame counter over the top-left corner of the picture (frames per second, frame time and the slowest of the last half second, median and 10% / 1% lows of the last 512 frames, GPU time a frame): the same for every game on `any360::gfx`, off by default and free when off. The Any360Launcher's Video options switch it on. In game, Any360's keys: F2 shows or hides it, F5 saves a screenshot, F6 profiles every thread, F8 records a GPU capture (docs/GFX.md in Any360).
 
-## Linux build on Any360
-
-Built on Any360 0.1.590 (8c1e068) on 2026-12-08: preset `linux-amd64-relwithdebinfo` with `-DSIMPSONS_ANY360_DIR`,
-ThinLTO and x86-64-v3 as the Linux release, staged as the release does (`simpsons`, the runtime's `.so` files,
-`native_shaders/`, `simpsons.toml`), for Any360's streaming container (`packaging/docker-stream` in Any360, with
-`XWAYLAND=1`: the runtime's window is a GTK window on X11). The log's first Any360 line names the version.
-
-- `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio` runs on Linux; the game reaches the
-  intro along `tools/any360-route.txt`.
-- `--any360_gpu=true` binds on Linux since Any360 0.1.616: `any360::gfx` presents in the runtime's GTK window on X11
-  when the runtime has no SDL window. Without it the game runs on the runtime's GPU, whose frame rate and lows Any360
-  logs ("Any360: the runtime's GPU: ...").
-- On the Intel N100 (720p, no AA, uncapped, one launch each): `any360::gfx` 36.9 FPS (1% low 30.3), the runtime's
-  GPU 37.4. Before Any360 0.1.615 (guest loops through a program counter switch, slow on Mesa's Intel driver) it was 28.6.
-- Clone or fetch without upstream's tags (`--no-tags`): with them the SDK's version check stops the configure.
-
-## Building
+## Building it yourself
 
 As upstream's port, on Linux and Windows: [docs/LEGACY_README.md](docs/LEGACY_README.md) has upstream's page (requirements, installation from your ISO, configuration, building from source, known issues).
 
@@ -115,5 +117,7 @@ As upstream's port, on Linux and Windows: [docs/LEGACY_README.md](docs/LEGACY_RE
 *The Simpsons Game* is © 2007 Electronic Arts Inc. *The Simpsons* and all related characters and trademarks belong to their respective owners. An unofficial, non-commercial fan project, not affiliated with, endorsed by or sponsored by Electronic Arts, Fox, Microsoft or any other rights holder. The repository contains no game assets; the code in `simpsons/generated` is produced by recompiling the game's executable code and does not contain the game's data.
 
 The project's own code is under the [GNU General Public License v3.0](LICENSE). The ReXGlue SDK in `tools/rexglue-sdk` is under the BSD 3-Clause License, as is the Xenia code it derives from; XenonRecomp in `tools/XenonRecomp` is under the MIT License.
+
+No game data, no game binaries and no keys are in this repository or its releases: you need your own copy of the game.
 
 AI tools (Claude Code) are used for code analysis, development, testing and documentation of this rewrite; changes are directed and tested by the maintainer.

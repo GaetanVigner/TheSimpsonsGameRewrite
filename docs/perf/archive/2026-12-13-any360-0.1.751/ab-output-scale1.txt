@@ -1,0 +1,25 @@
+﻿=== @exe:simpsons_rel.exe --any360_cpu_affinity=0xFFFF <route> (simpsons_095.log)
+hangs: 0; errors: 0
+Any360: 818.2 FPS; per frame: 362 draws, 0 skipped, 0 failed, 8 resolves, 0.0 texture uploads, 0.0 texture copies from resolves (586.0 sampled in place), 0.0 translations, 0.0 pipelines (0.0 draws wai
+Any360: 821.3 FPS; per frame: 362 draws, 0 skipped, 0 failed, 8 resolves, 0.0 texture uploads, 0.0 texture copies from resolves (586.0 sampled in place), 0.0 translations, 0.0 pipelines (0.0 draws wai
+FPS along the route: 6580.8 3955.1 159.4 1541.6 1178.1 1718.0 3617.3 3581.9 3663.2 3564.1 3626.3 3666.2 1158.8 781.3 815.4 810.5 813.8 854.6 820.4 821.5 826.6 825.8 829.3 877.9 831.8 843.6 831.6 842.2 827.9 878.4 829.2 844.3 820.0 830.2 817.5 830.3 809.4 825.9 801.2 813.8 798.8
+=== @exe:simpsons_rel.exe --any360_cpu_affinity=0xFFFF <route> (simpsons_096.log)
+hangs: 0; errors: 0
+Any360: 819.1 FPS; per frame: 362 draws, 0 skipped, 0 failed, 8 resolves, 0.0 texture uploads, 0.0 texture copies from resolves (586.0 sampled in place), 0.0 translations, 0.0 pipelines (0.0 draws wai
+Any360: 831.4 FPS; per frame: 362 draws, 0 skipped, 0 failed, 8 resolves, 0.0 texture uploads, 0.0 texture copies from resolves (586.0 sampled in place), 0.0 translations, 0.0 pipelines (0.0 draws wai
+FPS along the route: 6968.8 3898.5 170.1 1573.4 1215.8 2087.4 3865.7 3869.4 3897.1 3905.7 3907.1 3884.4 906.0 823.1 816.3 826.8 819.1 867.4 825.9 779.3 801.2 778.1 785.4 865.1 828.8 819.1 844.8 825.5 842.2 866.1 842.9 813.9 831.8 811.4 834.5 809.4 828.8 801.0 814.2 793.2 816.3 798.7
+=== @exe:simpsons_rel.exe --any360_cpu_affinity=0xFFFF <route> (simpsons_097.log)
+hangs: 0; errors: 0
+Any360: 778.3 FPS; per frame: 362 draws, 0 skipped, 0 failed, 8 resolves, 0.0 texture uploads, 0.0 texture copies from resolves (586.0 sampled in place), 0.0 translations, 0.0 pipelines (0.0 draws wai
+Any360: 757.1 FPS; per frame: 362 draws, 0 skipped, 0 failed, 8 resolves, 0.0 texture uploads, 0.0 texture copies from resolves (586.0 sampled in place), 0.0 translations, 0.0 pipelines (0.0 draws wai
+FPS along the route: 6645.8 3867.6 167.2 1161.7 1462.1 3707.3 3744.3 3699.0 3733.7 3695.8 3802.4 3723.2 911.6 785.3 791.1 787.5 785.7 792.6 856.9 790.2 786.7 786.7 784.1 801.2 854.0 789.8 786.2 787.6 786.0 797.0 827.4 764.5 783.8 770.5 727.6 788.4 782.6 723.8 755.7 775.1 783.6 745.6
+=== @exe:simpsons_rel.exe --any360_cpu_affinity=0xFFFF <route> (simpsons_098.log)
+hangs: 0; errors: 0
+Any360: 785.2 FPS; per frame: 362 draws, 0 skipped, 0 failed, 8 resolves, 0.0 texture uploads, 0.0 texture copies from resolves (586.0 sampled in place), 0.0 translations, 0.0 pipelines (0.0 draws wai
+Any360: 786.1 FPS; per frame: 362 draws, 0 skipped, 0 failed, 8 resolves, 0.0 texture uploads, 0.0 texture copies from resolves (586.0 sampled in place), 0.0 translations, 0.0 pipelines (0.0 draws wai
+FPS along the route: 6531.3 3841.4 166.6 1136.3 1439.6 3691.5 3651.3 3688.1 3666.3 3691.1 3691.7 3718.1 916.3 789.0 793.1 790.1 786.6 801.7 860.6 789.7 788.4 786.6 786.6 804.9 858.8 783.2 783.2 781.7 784.2 722.0 862.2 790.9 789.8 790.6 791.2 794.0 790.0 784.0 784.8 782.6 789.3 789.5
+=== @exe:simpsons_rel.exe --any360_cpu_affinity=0xFFFF <route> (simpsons_099.log)
+hangs: 0; errors: 0
+Any360: 781.9 FPS; per frame: 362 draws, 0 skipped, 0 failed, 8 resolves, 0.0 texture uploads, 0.0 texture copies from resolves (586.0 sampled in place), 0.0 translations, 0.0 pipelines (0.0 draws wai
+Any360: 780.8 FPS; per frame: 362 draws, 0 skipped, 0 failed, 8 resolves, 0.0 texture uploads, 0.0 texture copies from resolves (586.0 sampled in place), 0.0 translations, 0.0 pipelines (0.0 draws wai
+FPS along the route: 6490.4 3860.4 165.8 1558.0 1124.1 1414.2 3617.0 3609.1 3622.7 3599.1 3608.6 3644.1 1532.7 783.1 781.7 783.0 787.0 813.1 855.4 791.9 793.0 787.4 787.4 816.5 852.3 790.7 791.6 796.7 789.6 815.4 856.1 790.9 790.3 788.1 789.8 792.1 789.2 787.1 782.1 782.8 784.5 781.1
