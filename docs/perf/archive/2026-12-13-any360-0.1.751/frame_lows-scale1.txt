@@ -1,0 +1,9 @@
+﻿@exe:simpsons_rel.exe: 5 launches
+  simpsons_095.log: dip 1% low 455 FPS, slowest 5.2 ms, 0 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 799-878
+  simpsons_096.log: dip 1% low 413 FPS, slowest 6.9 ms, 0 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 778-867
+  simpsons_097.log: dip 1% low 392 FPS, slowest 4.0 ms, 0 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 724-857
+  simpsons_098.log: dip 1% low 412 FPS, slowest 68.4 ms, 8 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 782-862
+  simpsons_099.log: dip 1% low 471 FPS, slowest 3.6 ms, 0 over 16.7 ms, texture loading up to 0.00 ms a frame; steady FPS 781-856
+  steady (134 periods): FPS mean 806.3 (median 793.6, min 723.8), 10% low mean 726.9 (median 726.1, min 602.3), 1% low mean 500.5 (median 502.6, min 414.0); process private memory mean 2495 MB, max 2510 MB
+  usage: CPU% of a core mean 252 (median 251) [16 processors allowed, mask 0xFFFF]; CPU% of the allowed mean 16 (median 16); GPU% mean 51 (median 50); FPS per CPU% mean 3.21 (median 3.22); FPS per GPU% mean 15.72 (median 15.72)
+  dips (5): 1% low mean 428.5, slowest frame mean 17.6 ms, over 16.7 ms mean 1.6, texture loading mean 0.00 ms a frame
