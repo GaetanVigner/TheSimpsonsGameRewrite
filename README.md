@@ -1,9 +1,14 @@
+<!-- title_readme:header begin c3e775e2 -->
 # The Simpsons Game (Xbox 360) — native PC recompilation (static recomp) on Any360
 
 **The Simpsons Game on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It follows [YesterMester's port](https://github.com/YesterMester/TheSimpsonsGameRecomp) (v0.0.6.5, for Linux, Steam Deck and Windows) and takes it one step further: off the Xbox 360 emulation layers, until nothing of the console or of the ReXGlue runtime is left under the game.
 
+<!-- title_readme:header end -->
+<!-- title_readme:badges begin 8679ab77 -->
 [![Latest release](https://img.shields.io/github/v/release/GaetanVigner/TheSimpsonsGameRewrite?label=release)](https://github.com/GaetanVigner/TheSimpsonsGameRewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.808-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey) [![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3803-the-simpsons-game/)
 
+<!-- title_readme:badges end -->
+<!-- title_readme:screenshots begin 91c4a781 -->
 ## Screenshots
 
 <p align="center">
@@ -13,6 +18,8 @@
 
 Drawn by Any360's Vulkan renderer from our own runs of the recompiled game.
 
+<!-- title_readme:screenshots end -->
+<!-- title_readme:play begin c167c0db -->
 ## Play it
 
 1. Download the latest release: [https://github.com/GaetanVigner/TheSimpsonsGameRewrite/releases/latest](https://github.com/GaetanVigner/TheSimpsonsGameRewrite/releases/latest) (Windows x64; no game data in it).
@@ -21,6 +28,8 @@ Drawn by Any360's Vulkan renderer from our own runs of the recompiled game.
 
 **No game data and no game binaries are here.** You need your own copy of the Xbox 360 game; the game runs only with data installed from an ISO of your own disc.
 
+<!-- title_readme:play end -->
+<!-- title_readme:benchmark begin c91fdf18 -->
 ## Benchmark
 
 Frame rate uncapped, the same route every launch (tools/any360-route.txt: menus, the opening cinematic, then the first level, Start every 60 s; 420 s a launch, the periods from 150 s on); RTX 5070 Ti, all 16 logical processors, Windows. Each column is one Any360 version, newest on the right; older columns are kept as measured. The lows are the frame rates of the 90th and 99th percentile frame times: the stutter an average hides.
@@ -41,8 +50,11 @@ Frame rate uncapped, the same route every launch (tools/any360-route.txt: menus,
 - Any360 2f9a9d1: the same launches against ReXGlue's own runtime and GPU: 727.3 FPS (median 731.9), 10% low 659.7, 1% low 404.4, 1.66 GB
 - Any360 0.1.751: at 2560x1440 (2x), 5 more launches: 477.0 FPS (median 477.6), 10% low 465.1, 1% low 407.2, CPU 151% of a core, GPU 99%, 2.61 GB
 
+<!-- title_readme:benchmark end -->
+<!-- title_readme:progress begin 0d460403 -->
 ## Progress
 
+<!-- title_readme:progress end -->
 <!-- progress:begin -->
 [![The Simpsons Game: rewrite progress](docs/progress/progress.svg)](docs/progress/PROGRESS.md)
 
@@ -56,6 +68,7 @@ Frame rate uncapped, the same route every launch (tools/any360-route.txt: menus,
 Updated 2026-12-14, built and tested with Any360 0.1.808 (846d19f5). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
+<!-- title_readme:stages begin 1c270f4f -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
 | Step | What runs under the game | State here |
@@ -68,6 +81,8 @@ The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](ht
 
 Every system call, module and function, and what is missing in order: [docs/progress/PROGRESS.md](docs/progress/PROGRESS.md), [docs/progress/ROADMAP.md](docs/progress/ROADMAP.md).
 
+<!-- title_readme:stages end -->
+<!-- title_readme:built-on begin 05777b78 -->
 ## Built on
 
 - **[Any360](https://github.com/GaetanVigner/Any360)**, the runtime: a system layer, a Vulkan renderer and a library of native functions written once for every Xbox 360 game, with the tools that measure how much of a game runs on them. A game is a test bench for it, not its target: what one game needed is there for the next.
@@ -88,6 +103,8 @@ The other Xbox 360 games recompiled on Any360, each with the same report:
 
 How Any360 is designed and how far it is: [the project page](https://github.com/GaetanVigner/Any360), [its progress](https://github.com/GaetanVigner/Any360/blob/main/docs/progress.svg), [the rule native functions follow](https://github.com/GaetanVigner/Any360/blob/main/docs/NATIVE_FUNCTIONS.md).
 
+<!-- title_readme:built-on end -->
+<!-- title_readme:running begin f85e184f -->
 ## Running it
 
 Any360 is optional here: without it the build is upstream's. Build with an Any360 checkout, then launch with both bindings:
@@ -101,10 +118,16 @@ The whole game plays this way: levels, saves, sound, gamepad, split-screen co-op
 
 `--any360_fps_overlay=true` draws Any360's frame counter over the top-left corner of the picture (frames per second, frame time and the slowest of the last half second, median and 10% / 1% lows of the last 512 frames, GPU time a frame): the same for every game on `any360::gfx`, off by default and free when off. The Any360Launcher's Video options switch it on. In game, Any360's keys: F2 shows or hides it, F5 saves a screenshot, F6 profiles every thread, F8 records a GPU capture (docs/GFX.md in Any360).
 
+<!-- title_readme:running end -->
+<!-- title_readme:building begin 8b5e03b3 -->
 ## Building it yourself
 
 As upstream's port, on Linux and Windows: [docs/LEGACY_README.md](docs/LEGACY_README.md) has upstream's page (requirements, installation from your ISO, configuration, building from source, known issues).
 
+<!-- title_readme:building end -->
+<!-- title_readme:fork begin da39a3ee -->
+<!-- title_readme:fork end -->
+<!-- title_readme:credits begin ce737877 -->
 ## Credits
 
 - *The Simpsons Game* by EA Redwood Shores, published by Electronic Arts (2007).
@@ -112,12 +135,16 @@ As upstream's port, on Linux and Windows: [docs/LEGACY_README.md](docs/LEGACY_RE
 - [Xenia](https://xenia.jp), the Xbox 360 emulator research project the runtime is built on; the ReXGlue SDK by Tom Clay; [XenonRecomp](https://github.com/hedge-dev/XenonRecomp) by hedge-dev and contributors.
 - [Any360](https://github.com/GaetanVigner/Any360) for the system layer, the renderer and the native library functions.
 
+<!-- title_readme:credits end -->
+<!-- title_readme:legal begin 3ab2fd04 -->
 ## Legal and licence
 
 *The Simpsons Game* is © 2007 Electronic Arts Inc. *The Simpsons* and all related characters and trademarks belong to their respective owners. An unofficial, non-commercial fan project, not affiliated with, endorsed by or sponsored by Electronic Arts, Fox, Microsoft or any other rights holder. The repository contains no game assets; the code in `simpsons/generated` is produced by recompiling the game's executable code and does not contain the game's data.
 
-The project's own code is under the [GNU General Public License v3.0](LICENSE). The ReXGlue SDK in `tools/rexglue-sdk` is under the BSD 3-Clause License, as is the Xenia code it derives from; XenonRecomp in `tools/XenonRecomp` is under the MIT License.
+License: [GNU General Public License v3.0](LICENSE) for the project's own code. The ReXGlue SDK in `tools/rexglue-sdk` is under the BSD 3-Clause License, as is the Xenia code it derives from; XenonRecomp in `tools/XenonRecomp` is under the MIT License.
 
 No game data, no game binaries and no keys are in this repository or its releases: you need your own copy of the game.
 
 AI tools (Claude Code) are used for code analysis, development, testing and documentation of this rewrite; changes are directed and tested by the maintainer.
+
+<!-- title_readme:legal end -->
