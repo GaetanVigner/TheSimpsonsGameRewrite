@@ -1,3 +1,7 @@
+<!-- title_readme:icon begin e36a3b96 -->
+<img src="docs/icon.png" alt="The Simpsons Game icon" width="128" height="128" align="right"/>
+
+<!-- title_readme:icon end -->
 <!-- title_readme:header begin c3e775e2 -->
 # The Simpsons Game (Xbox 360) — native PC recompilation (static recomp) on Any360
 
