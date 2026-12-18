@@ -45795,7 +45795,6 @@ DEFINE_REX_FUNC(sub_82C22700) {
 DEFINE_REX_FUNC(sub_82C22778) {
 	REX_FUNC_PROLOGUE();
 	PPCRegister temp{};
-	PPCVRegister vTemp{};
 	uint32_t ea{};
 	// mflr r12
 	ctx.r12.u64 = ctx.lr;
@@ -45844,27 +45843,17 @@ loc_82C2279C:
 	ctx.r5.u64 = ctx.r5.u64 | 1;
 	// vpkd3d128 v0,v0,5,2,2
 	ctx.fpscr.enableFlushModeUnconditional();
+	{ const auto vSrc = ctx.v0;
 	ctx.v0.u64[0] = 0;
-	temp.u32 = (ctx.v0.u32[3]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[3]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[3]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[7] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[7] |= ((ctx.v0.u32[3]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[2]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[2]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[2]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[6] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[6] |= ((ctx.v0.u32[2]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[1]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[1]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[1]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[5] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[5] |= ((ctx.v0.u32[1]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[0]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[0]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[0]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[4] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[4] |= ((ctx.v0.u32[0]&0x80000000)>>16);
+	temp.u32 = vSrc.u32[3] & 0x7FFFFFFF;
+	ctx.v0.u16[7] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[3] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[2] & 0x7FFFFFFF;
+	ctx.v0.u16[6] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[2] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[1] & 0x7FFFFFFF;
+	ctx.v0.u16[5] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[1] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[0] & 0x7FFFFFFF;
+	ctx.v0.u16[4] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[0] & 0x80000000u) >> 16));
+	}
 	// addi r3,r1,80
 	ctx.r3.s64 = ctx.r1.s64 + 80;
 	// vsplth v0,v0,0
@@ -45919,7 +45908,6 @@ loc_82C2279C:
 DEFINE_REX_FUNC(sub_82C22820) {
 	REX_FUNC_PROLOGUE();
 	PPCRegister temp{};
-	PPCVRegister vTemp{};
 	uint32_t ea{};
 	// mflr r12
 	ctx.r12.u64 = ctx.lr;
@@ -45968,27 +45956,17 @@ loc_82C22844:
 	ctx.r5.u64 = ctx.r5.u64 | 1;
 	// vpkd3d128 v0,v0,5,2,2
 	ctx.fpscr.enableFlushModeUnconditional();
+	{ const auto vSrc = ctx.v0;
 	ctx.v0.u64[0] = 0;
-	temp.u32 = (ctx.v0.u32[3]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[3]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[3]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[7] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[7] |= ((ctx.v0.u32[3]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[2]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[2]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[2]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[6] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[6] |= ((ctx.v0.u32[2]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[1]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[1]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[1]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[5] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[5] |= ((ctx.v0.u32[1]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[0]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[0]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[0]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[4] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[4] |= ((ctx.v0.u32[0]&0x80000000)>>16);
+	temp.u32 = vSrc.u32[3] & 0x7FFFFFFF;
+	ctx.v0.u16[7] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[3] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[2] & 0x7FFFFFFF;
+	ctx.v0.u16[6] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[2] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[1] & 0x7FFFFFFF;
+	ctx.v0.u16[5] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[1] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[0] & 0x7FFFFFFF;
+	ctx.v0.u16[4] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[0] & 0x80000000u) >> 16));
+	}
 	// addi r3,r1,88
 	ctx.r3.s64 = ctx.r1.s64 + 88;
 	// vsplth v0,v0,0

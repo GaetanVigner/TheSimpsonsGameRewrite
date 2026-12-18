@@ -34,7 +34,6 @@ static bool HandPatchEnsureWritable(void* host_addr, size_t len) {
 DEFINE_REX_FUNC(sub_82455108) {
 	REX_FUNC_PROLOGUE();
 	PPCRegister temp{};
-	PPCVRegister vTemp{};
 	uint32_t ea{};
 	// mflr r12
 	ctx.r12.u64 = ctx.lr;
@@ -524,16 +523,10 @@ loc_824553FC:
 	ctx.r11.s64 = ctx.r1.s64 + 80;
 	// vpkd3d128 v0,v1,3,1,3
 	ctx.fpscr.enableFlushMode();
-	temp.u32 = (ctx.v1.u32[3]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v1.u32[3]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v1.u32[3]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[7] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[7] |= ((ctx.v1.u32[3]&0x80000000)>>16);
-	temp.u32 = (ctx.v1.u32[2]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v1.u32[2]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v1.u32[2]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[6] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[6] |= ((ctx.v1.u32[2]&0x80000000)>>16);
+	temp.u32 = ctx.v1.u32[3] & 0x7FFFFFFF;
+	ctx.v0.u16[7] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((ctx.v1.u32[3] & 0x80000000u) >> 16));
+	temp.u32 = ctx.v1.u32[2] & 0x7FFFFFFF;
+	ctx.v0.u16[6] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((ctx.v1.u32[2] & 0x80000000u) >> 16));
 	// vspltw v0,v0,0
 	simde_mm_store_si128((simde__m128i*)ctx.v0.u32, simde_mm_shuffle_epi32(simde_mm_load_si128((simde__m128i*)ctx.v0.u32), 0xFF));
 	// stvewx v0,r0,r11
@@ -559,26 +552,14 @@ loc_82455420:
 	// vpkd3d128 v0,v1,5,2,2
 	ctx.fpscr.enableFlushMode();
 	ctx.v0.u64[0] = 0;
-	temp.u32 = (ctx.v1.u32[3]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v1.u32[3]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v1.u32[3]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[7] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[7] |= ((ctx.v1.u32[3]&0x80000000)>>16);
-	temp.u32 = (ctx.v1.u32[2]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v1.u32[2]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v1.u32[2]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[6] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[6] |= ((ctx.v1.u32[2]&0x80000000)>>16);
-	temp.u32 = (ctx.v1.u32[1]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v1.u32[1]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v1.u32[1]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[5] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[5] |= ((ctx.v1.u32[1]&0x80000000)>>16);
-	temp.u32 = (ctx.v1.u32[0]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v1.u32[0]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v1.u32[0]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[4] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[4] |= ((ctx.v1.u32[0]&0x80000000)>>16);
+	temp.u32 = ctx.v1.u32[3] & 0x7FFFFFFF;
+	ctx.v0.u16[7] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((ctx.v1.u32[3] & 0x80000000u) >> 16));
+	temp.u32 = ctx.v1.u32[2] & 0x7FFFFFFF;
+	ctx.v0.u16[6] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((ctx.v1.u32[2] & 0x80000000u) >> 16));
+	temp.u32 = ctx.v1.u32[1] & 0x7FFFFFFF;
+	ctx.v0.u16[5] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((ctx.v1.u32[1] & 0x80000000u) >> 16));
+	temp.u32 = ctx.v1.u32[0] & 0x7FFFFFFF;
+	ctx.v0.u16[4] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((ctx.v1.u32[0] & 0x80000000u) >> 16));
 	// vspltw v13,v0,0
 	simde_mm_store_si128((simde__m128i*)ctx.v13.u32, simde_mm_shuffle_epi32(simde_mm_load_si128((simde__m128i*)ctx.v0.u32), 0xFF));
 	// vspltw v0,v0,1
@@ -69664,7 +69645,6 @@ loc_82471F84:
 DEFINE_REX_FUNC(sub_82471FD8) {
 	REX_FUNC_PROLOGUE();
 	PPCRegister temp{};
-	PPCVRegister vTemp{};
 	uint32_t ea{};
 	// stfs f1,20(r1)
 	ctx.fpscr.disableFlushMode();
@@ -69691,27 +69671,17 @@ DEFINE_REX_FUNC(sub_82471FD8) {
 	simde_mm_store_si128((simde__m128i*)ctx.v0.u8, rex::ppc::simde_mm_perm_epi8_(simde_mm_load_si128((simde__m128i*)ctx.v0.u8), simde_mm_load_si128((simde__m128i*)ctx.v0.u8), simde_mm_load_si128((simde__m128i*)ctx.v7.u8)));
 	// vpkd3d128 v0,v0,5,2,2
 	ctx.fpscr.enableFlushModeUnconditional();
+	{ const auto vSrc = ctx.v0;
 	ctx.v0.u64[0] = 0;
-	temp.u32 = (ctx.v0.u32[3]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[3]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[3]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[7] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[7] |= ((ctx.v0.u32[3]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[2]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[2]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[2]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[6] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[6] |= ((ctx.v0.u32[2]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[1]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[1]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[1]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[5] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[5] |= ((ctx.v0.u32[1]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[0]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[0]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[0]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[4] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[4] |= ((ctx.v0.u32[0]&0x80000000)>>16);
+	temp.u32 = vSrc.u32[3] & 0x7FFFFFFF;
+	ctx.v0.u16[7] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[3] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[2] & 0x7FFFFFFF;
+	ctx.v0.u16[6] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[2] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[1] & 0x7FFFFFFF;
+	ctx.v0.u16[5] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[1] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[0] & 0x7FFFFFFF;
+	ctx.v0.u16[4] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[0] & 0x80000000u) >> 16));
+	}
 	// vsplth v0,v0,0
 	simde_mm_store_si128((simde__m128i*)ctx.v0.u16, simde_mm_shuffle_epi8(simde_mm_load_si128((simde__m128i*)ctx.v0.u16), simde_mm_set1_epi16(short(0xF0E))));
 	// stvehx v0,r0,r10
@@ -69726,7 +69696,6 @@ DEFINE_REX_FUNC(sub_82471FD8) {
 DEFINE_REX_FUNC(sub_82472010) {
 	REX_FUNC_PROLOGUE();
 	PPCRegister temp{};
-	PPCVRegister vTemp{};
 	uint32_t ea{};
 	// mr r9,r7
 	ctx.r9.u64 = ctx.r7.u64;
@@ -69775,27 +69744,17 @@ loc_8247202C:
 	ctx.r7.s64 = ctx.r1.s64 + -16;
 	// vpkd3d128 v0,v0,5,2,2
 	ctx.fpscr.enableFlushModeUnconditional();
+	{ const auto vSrc = ctx.v0;
 	ctx.v0.u64[0] = 0;
-	temp.u32 = (ctx.v0.u32[3]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[3]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[3]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[7] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[7] |= ((ctx.v0.u32[3]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[2]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[2]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[2]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[6] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[6] |= ((ctx.v0.u32[2]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[1]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[1]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[1]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[5] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[5] |= ((ctx.v0.u32[1]&0x80000000)>>16);
-	temp.u32 = (ctx.v0.u32[0]&0x7FFFFFFF);
-	vTemp.u8[0] = (temp.f32 != temp.f32) || (temp.f32 > 65504.0f) ? 0xFF : ((ctx.v0.u32[0]&0x7f800000)>>23);
-	temp.u16 = vTemp.u8[0] != 0xFF ? ((ctx.v0.u32[0]&0x7FE000)>>13) : 0x0;
-	ctx.v0.u16[4] = vTemp.u8[0] != 0xFF ? (vTemp.u8[0] > 0x70 ? (((vTemp.u8[0]-0x70)<<10)+temp.u16) : (0x71-vTemp.u8[0] > 31 ? 0x0 : ((0x400+temp.u16)>>(0x71-vTemp.u8[0])))) : 0x7FFF;
-	ctx.v0.u16[4] |= ((ctx.v0.u32[0]&0x80000000)>>16);
+	temp.u32 = vSrc.u32[3] & 0x7FFFFFFF;
+	ctx.v0.u16[7] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[3] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[2] & 0x7FFFFFFF;
+	ctx.v0.u16[6] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[2] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[1] & 0x7FFFFFFF;
+	ctx.v0.u16[5] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[1] & 0x80000000u) >> 16));
+	temp.u32 = vSrc.u32[0] & 0x7FFFFFFF;
+	ctx.v0.u16[4] = uint16_t(((temp.u32 >= 0x47FFE000u) ? 0x7FFFu : ((temp.u32 < 0x38800000u) ? 0u : (((temp.u32 + 0xC8000000u) >> 13) & 0x7FFFu))) | ((vSrc.u32[0] & 0x80000000u) >> 16));
+	}
 	// vsplth v0,v0,0
 	simde_mm_store_si128((simde__m128i*)ctx.v0.u16, simde_mm_shuffle_epi8(simde_mm_load_si128((simde__m128i*)ctx.v0.u16), simde_mm_set1_epi16(short(0xF0E))));
 	// stvx128 v0,r0,r7
