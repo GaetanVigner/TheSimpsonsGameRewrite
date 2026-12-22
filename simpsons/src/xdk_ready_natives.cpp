@@ -12,7 +12,11 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#ifdef _MSC_VER
 #include <intrin.h>
+#else
+#include <x86intrin.h>
+#endif
 #include <mutex>
 #include <vector>
 
