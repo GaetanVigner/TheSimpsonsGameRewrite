@@ -85,7 +85,7 @@ SIMPSONS_BIND_READY(82CADFC8, CrtWcsncpy)
 #define SIMPSONS_BIND_READY_DEVICE(address, handler)                                                         extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                           extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                                   if (!ReadyNativesOn()) return __imp__sub_##address(ctx, base);                                             ::any360::host::rexglue::d3d::SawDevice(ctx, base, ctx.r3.u32);                                            ::any360::host::rexglue::xdk::handler(ctx, base, &__imp__sub_##address);                                 }
 
 // The D3D runtime: the shaders set, the dirty constants' upload.
-// SetShader (82445278 vertex, 82445578 pixel) stays unbound: its shader program writes the fetch constants from the
+// SetShader (82445578 vertex, 82445278 pixel) stays unbound: its shader program writes the fetch constants from the
 // layout's fetch_constants, 1172 in src/d3d_layout.h where this title's runtime uses 1152 (fn-handler 2026-12-23),
 // until the layout tool's corrected header.
 SIMPSONS_BIND_READY_WITH(8245E8C8, D3dDirtyWords, simpsons_d3d::kLayout.command_cursor)
@@ -213,8 +213,8 @@ SIMPSONS_BIND_READY(82BFA728, PngReadFilterRow)
 
 // The command buffer's segments and the ring (SegmentEnd, SegmentClose, KickOff, AddCallsToPrimaryBuffer, the kick,
 // BlockOnFence, BlockUntilIdle, the resource unlock, D3DVertexBuffer_Lock / _Unlock) are not bound: this title's
-// generated code carries hand patches that make the memory after the cursor writable (the kick sub_82457CC8, LockCpu
-// sub_82441238 among them), which Any360's natives do not do (fn-handler 2026-12-23). Their self-test cases stay.
+// runtime has only been read against them, never run with them (fn-handler 2026-12-23; its live hand patches,
+// 8243CD88, 82457050 and 824578C0, are in functions no ring native replaces). Their self-test cases stay.
 extern "C" void __imp__sub_82457210(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82457F50(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_8244EEA8(PPCContext& __restrict ctx, uint8_t* base);
