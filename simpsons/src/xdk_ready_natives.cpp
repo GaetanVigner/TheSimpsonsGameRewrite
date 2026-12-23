@@ -30,12 +30,27 @@
 REXCVAR_DEFINE_BOOL(simpsons_ready_natives, false, "Any360",
                     "Run Any360's natives for the C runtime and D3D functions not yet checked in this title's game");
 
+// The title's functions the natives below call: the window scissor's packets (the scissor and viewport setters' bl),
+// BeginVertices and the CRT's memcpy (DrawVerticesUP's), and what D3DResource_Release calls on a resource whose count
+// reached 0.
+extern "C" void sub_82439C20(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_8244C450(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_82A3CD80(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_82441050(PPCContext& __restrict ctx, uint8_t* base);
+
 namespace {
 
 bool ReadyNativesOn() {
   static const bool on = [] {
     const bool enabled = REXCVAR_GET(simpsons_ready_natives);
-    if (enabled) ::any360::host::rexglue::xdk::SetD3dLayout(simpsons_d3d::kLayout);
+    if (enabled) {
+      ::any360::host::rexglue::xdk::SetD3dLayout(simpsons_d3d::kLayout);
+      namespace xs = ::any360::host::rexglue::xdk::d3d_state;
+      xs::g_scissor_packets = &sub_82439C20;
+      xs::g_begin_vertices = &sub_8244C450;
+      xs::g_vertex_copy = &sub_82A3CD80;
+      ::any360::host::rexglue::d3d_draw::g_runtime.destroy_resource = &sub_82441050;
+    }
     return enabled;
   }();
   return on;
@@ -82,6 +97,118 @@ SIMPSONS_BIND_READY(82457F50, D3dState<::any360::host::rexglue::xdk::d3d_state::
 SIMPSONS_BIND_READY(8244EEA8, D3dState<::any360::host::rexglue::xdk::d3d_state::BeginVizQuery>)
 SIMPSONS_BIND_READY(8244EF78, D3dState<::any360::host::rexglue::xdk::d3d_state::EndVizQuery>)
 SIMPSONS_BIND_READY(82444BD8, D3dState<::any360::host::rexglue::xdk::d3d_state::GpuBeginShaderConstantF4>)
+
+// The render state setters, through the device fields of this title's layout (src/d3d_layout.h): the blend words,
+// mode_control, color_control, depth_control, depth_word, reset_index, wrapping, clip_control, vte_control,
+// poly_offset, index_buffer and a stage's fetch constant. Addresses from Any360's db/xdk.json and
+// titles/simpsons/d3d_names.json (matched to Crackdown's by instructions).
+namespace {
+namespace xs = ::any360::host::rexglue::xdk::d3d_state;
+namespace xf = ::any360::xdk::d3d_fields;
+using BlendField = ::any360::xdk::D3dBlendField;
+}  // namespace
+SIMPSONS_BIND_READY(8243A010, D3dState<xs::BlendEnable>)
+SIMPSONS_BIND_READY(8243A3A0, D3dState<xs::SeparateAlphaBlend>)
+SIMPSONS_BIND_READY(8243A130, D3dState<xs::BlendField<BlendField::kColorSource>>)
+SIMPSONS_BIND_READY(8243A0A0, D3dState<xs::BlendField<BlendField::kColorOperation>>)
+SIMPSONS_BIND_READY(8243A1C0, D3dState<xs::BlendField<BlendField::kColorDestination>>)
+SIMPSONS_BIND_READY(8243A2C0, D3dState<xs::BlendField<BlendField::kAlphaSource>>)
+SIMPSONS_BIND_READY(8243A250, D3dState<xs::BlendField<BlendField::kAlphaOperation>>)
+SIMPSONS_BIND_READY(8243A330, D3dState<xs::BlendField<BlendField::kAlphaDestination>>)
+SIMPSONS_BIND_READY(8243A4D0, D3dState<xs::BlendFactor>)
+SIMPSONS_BIND_READY(82439F00, D3dState<xs::CullMode>)
+SIMPSONS_BIND_READY(82439F60, D3dState<xs::AlphaTestEnable>)
+SIMPSONS_BIND_READY(8243A4A0, D3dState<xs::AlphaFunc>)
+SIMPSONS_BIND_READY(8243A708, D3dState<xs::ZWriteEnable>)
+SIMPSONS_BIND_READY(8243AA48, D3dState<xs::ClipPlaneEnable>)
+SIMPSONS_BIND_READY(8243AAA0, D3dState<xs::SlopeScaleDepthBias>)
+SIMPSONS_BIND_READY(8243AB68, D3dState<xs::DepthBias>)
+SIMPSONS_BIND_READY(8243B260, D3dState<xs::ViewportEnable>)
+SIMPSONS_BIND_READY(82445798, D3dState<xs::SetIndices>)
+SIMPSONS_BIND_READY(82439F30, D3dState<xs::Field<xf::kFillMode>>)
+SIMPSONS_BIND_READY(8243AC10, D3dState<xs::Field<xf::kMultiSampleAntiAlias>>)
+SIMPSONS_BIND_READY(8243B750, D3dState<xs::Field<xf::kPrimitiveResetEnable>>)
+SIMPSONS_BIND_READY(8243B780, D3dState<xs::Field<xf::kPrimitiveResetIndex>>)
+SIMPSONS_BIND_READY(8243A738, D3dState<xs::Field<xf::kZFunc>>)
+SIMPSONS_BIND_READY(8243A7B0, D3dState<xs::Field<xf::kTwoSidedStencilMode>>)
+SIMPSONS_BIND_READY(8243A7E8, D3dState<xs::Field<xf::kStencilFunc>>)
+SIMPSONS_BIND_READY(8243A818, D3dState<xs::Field<xf::kStencilFail>>)
+SIMPSONS_BIND_READY(8243A888, D3dState<xs::Field<xf::kStencilPass>>)
+SIMPSONS_BIND_READY(8243A850, D3dState<xs::Field<xf::kStencilZFail>>)
+SIMPSONS_BIND_READY(8243A8B8, D3dState<xs::Field<xf::kCcwStencilFunc>>)
+SIMPSONS_BIND_READY(8243A8E8, D3dState<xs::Field<xf::kCcwStencilFail>>)
+SIMPSONS_BIND_READY(8243A958, D3dState<xs::Field<xf::kCcwStencilPass>>)
+SIMPSONS_BIND_READY(8243A920, D3dState<xs::Field<xf::kCcwStencilZFail>>)
+SIMPSONS_BIND_READY(8243B7A8, D3dState<xs::Field<xf::kAlphaToMaskEnable>>)
+SIMPSONS_BIND_READY(8243B7D8, D3dState<xs::Field<xf::kAlphaToMaskOffsets>>)
+SIMPSONS_BIND_READY(8243AF00, D3dState<xs::Field<xf::kWrap0>>)
+SIMPSONS_BIND_READY(8243AF20, D3dState<xs::Field<xf::kWrap1>>)
+SIMPSONS_BIND_READY(8243AF48, D3dState<xs::Field<xf::kWrap2>>)
+SIMPSONS_BIND_READY(8243AF70, D3dState<xs::Field<xf::kWrap3>>)
+SIMPSONS_BIND_READY(8243AF98, D3dState<xs::Field<xf::kWrap4>>)
+SIMPSONS_BIND_READY(8243AFC0, D3dState<xs::Field<xf::kWrap5>>)
+SIMPSONS_BIND_READY(8243AFE8, D3dState<xs::Field<xf::kWrap6>>)
+SIMPSONS_BIND_READY(8243B010, D3dState<xs::Field<xf::kWrap7>>)
+SIMPSONS_BIND_READY(8243B960, D3dState<xs::Field<xf::kHiZControlBit3>>)
+SIMPSONS_BIND_READY(8243B990, D3dState<xs::Field<xf::kHiZControlBit2>>)
+SIMPSONS_BIND_READY(8243B9C0, D3dState<xs::Field<xf::kHiZControlBit5>>)
+SIMPSONS_BIND_READY(8243B9F0, D3dState<xs::Field<xf::kHiZControlByte1>>)
+SIMPSONS_BIND_READY(82466608, D3dState<xs::Field<xf::kBorderColor>>)
+
+// The vertex declaration; the viewport and scissor, their packets through the window scissor's function
+// (sub_82439C20, bound below): the frames of this title's ApplyScissor, viewport function and SetViewport are the
+// natives' (112, 176 and 128 bytes).
+SIMPSONS_BIND_READY(8243C768, D3dState<xs::SetVertexDeclaration>)
+SIMPSONS_BIND_READY(8243C430, D3dState<xs::ApplyScissor>)
+SIMPSONS_BIND_READY(8243CE80, D3dState<xs::ViewportFloats>)
+SIMPSONS_BIND_READY(8243D0F8, D3dState<xs::Viewport>)
+// Resources and textures: the type, a format's block, a texture's dimensions and a level's bytes.
+SIMPSONS_BIND_READY(82440AF0, D3dState<xs::ResourceType>)
+SIMPSONS_BIND_READY(8243E2A8, D3dState<xs::FormatBlock>)
+SIMPSONS_BIND_READY(8243DED8, D3dState<xs::TextureDimensions>)
+SIMPSONS_BIND_READY(8243E520, D3dState<xs::TextureLevelBytes>)
+// DrawVerticesUP: BeginVertices (sub_8244C450) and the vertices copied by the CRT's memcpy (sub_82A3CD80).
+SIMPSONS_BIND_READY(8244C910, D3dState<xs::DrawVerticesUp>)
+// The recording buffer's append.
+SIMPSONS_BIND_READY(824429B8, D3dBufferAppend)
+
+// The D3D runtime's natives of Any360's d3d_draw.h: resources' reference counts, the shaders' link (its export
+// emptying and remapping inside it), the window scissor's packets, the draws' fetch constants.
+#define SIMPSONS_BIND_READY_D3D(address, handler)                                                          \
+  extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
+  extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
+    if (!ReadyNativesOn()) return __imp__sub_##address(ctx, base);                                         \
+    ::any360::host::rexglue::d3d_draw::handler(ctx, base, &__imp__sub_##address);                          \
+  }
+SIMPSONS_BIND_READY_D3D(82441690, ResourceAddRefOrOriginal)
+SIMPSONS_BIND_READY_D3D(82441708, ResourceReleaseOrOriginal)
+SIMPSONS_BIND_READY_D3D(8245F560, LinkShadersOrOriginal)
+SIMPSONS_BIND_READY_D3D(82439C20, WindowScissorPacketsOrOriginal)
+SIMPSONS_BIND_READY_D3D(8245EB08, FlushFetchConstantsOrOriginal)
+
+// XAudio (Any360's tools/xaudio_bindings.py simpsons): the mix (lock 0x82E2D980, XMemSet sub_82B75758 steps by the
+// global 0x82CFE4C4; its ramp sub_82C3DA80 has another form than the native's and runs its own code), the I3DL2
+// reverb (build C), both with vmaddfp split; the fills of a block's 256 to 4096 floats.
+extern "C" void __imp__sub_82C3DC08(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_82C3DC08(PPCContext& __restrict ctx, uint8_t* base) {
+  if (!ReadyNativesOn()) return __imp__sub_82C3DC08(ctx, base);
+  ::any360::host::rexglue::xdk::XAudioMix(ctx, base, &__imp__sub_82C3DC08, 0x82E2D980u, 0x82CFE4C4u,
+                                          ::any360::xdk::VectorMultiplyAdd::kSplit);
+}
+extern "C" void __imp__sub_82C50660(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_82C50660(PPCContext& __restrict ctx, uint8_t* base) {
+  if (!ReadyNativesOn()) return __imp__sub_82C50660(ctx, base);
+  ::any360::host::rexglue::xdk::XAudioI3dl2Reverb(ctx, base, &__imp__sub_82C50660, ::any360::xdk::XAudioI3dl2Build::kC,
+                                                  ::any360::xdk::VectorMultiplyAdd::kSplit);
+}
+SIMPSONS_BIND_READY_WITH(82C6E9A8, XAudioFill, 256)
+SIMPSONS_BIND_READY_WITH(82C6E870, XAudioFill, 512)
+SIMPSONS_BIND_READY_WITH(82C6EA10, XAudioFill, 1024)
+SIMPSONS_BIND_READY_WITH(82C6E940, XAudioFill, 2048)
+SIMPSONS_BIND_READY_WITH(82C6EA78, XAudioFill, 4096)
+// D3DX's texture loader's zlib 1.1.4 inflate_fast and libpng 1.0.5 png_read_filter_row.
+SIMPSONS_BIND_READY(82C16628, ZlibInflateFast)
+SIMPSONS_BIND_READY(82BFA728, PngReadFilterRow)
 
 // The command buffer's segments and the ring (Any360's d3d_draw.h, D6 on this title's layout), behind
 // simpsons_ring_natives as well: SegmentEnd (sub_82457210), SegmentClose (sub_82457B40), KickOff (sub_824572F8,
