@@ -36,7 +36,6 @@ REXCVAR_DEFINE_BOOL(simpsons_ready_natives, false, "Any360",
 extern "C" void sub_82439C20(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_8244C450(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82A3CD80(PPCContext& __restrict ctx, uint8_t* base);
-extern "C" void sub_82441050(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
 
@@ -49,7 +48,6 @@ bool ReadyNativesOn() {
       xs::g_scissor_packets = &sub_82439C20;
       xs::g_begin_vertices = &sub_8244C450;
       xs::g_vertex_copy = &sub_82A3CD80;
-      ::any360::host::rexglue::d3d_draw::g_runtime.destroy_resource = &sub_82441050;
     }
     return enabled;
   }();
@@ -156,7 +154,7 @@ SIMPSONS_BIND_READY(8243B9F0, D3dState<xs::Field<xf::kHiZControlByte1>>)
 SIMPSONS_BIND_READY(82466608, D3dState<xs::Field<xf::kBorderColor>>)
 
 // The vertex declaration; the viewport and scissor, their packets through the window scissor's function
-// (sub_82439C20, bound below): the frames of this title's ApplyScissor, viewport function and SetViewport are the
+// (sub_82439C20, the generated code): the frames of this title's ApplyScissor, viewport function and SetViewport are the
 // natives' (112, 176 and 128 bytes).
 SIMPSONS_BIND_READY(8243C768, D3dState<xs::SetVertexDeclaration>)
 SIMPSONS_BIND_READY(8243C430, D3dState<xs::ApplyScissor>)
@@ -172,19 +170,9 @@ SIMPSONS_BIND_READY(8244C910, D3dState<xs::DrawVerticesUp>)
 // The recording buffer's append.
 SIMPSONS_BIND_READY(824429B8, D3dBufferAppend)
 
-// The D3D runtime's natives of Any360's d3d_draw.h: resources' reference counts, the shaders' link (its export
-// emptying and remapping inside it), the window scissor's packets, the draws' fetch constants.
-#define SIMPSONS_BIND_READY_D3D(address, handler)                                                          \
-  extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
-  extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
-    if (!ReadyNativesOn()) return __imp__sub_##address(ctx, base);                                         \
-    ::any360::host::rexglue::d3d_draw::handler(ctx, base, &__imp__sub_##address);                          \
-  }
-SIMPSONS_BIND_READY_D3D(82441690, ResourceAddRefOrOriginal)
-SIMPSONS_BIND_READY_D3D(82441708, ResourceReleaseOrOriginal)
-SIMPSONS_BIND_READY_D3D(8245F560, LinkShadersOrOriginal)
-SIMPSONS_BIND_READY_D3D(82439C20, WindowScissorPacketsOrOriginal)
-SIMPSONS_BIND_READY_D3D(8245EB08, FlushFetchConstantsOrOriginal)
+// Any360's d3d_draw.h handlers (resources' reference counts 82441690/82441708, LinkShaders 8245F560, the window
+// scissor's packets 82439C20, the fetch constants 8245EB08) stay unbound: xdk_verify does not compare them, and
+// fn-handler's freeze of 2026-12-23 holds new binds of them until its instruction-by-instruction comparison.
 
 // XAudio (Any360's tools/xaudio_bindings.py simpsons): the mix (lock 0x82E2D980, XMemSet sub_82B75758 steps by the
 // global 0x82CFE4C4; its ramp sub_82C3DA80 has another form than the native's and runs its own code), the I3DL2
