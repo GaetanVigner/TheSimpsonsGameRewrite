@@ -35,6 +35,7 @@ REXCVAR_DEFINE_BOOL(simpsons_ready_natives, false, "Any360",
 // reached 0.
 extern "C" void sub_82439C20(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_8244C450(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_82441050(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82A3CD80(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
@@ -48,6 +49,7 @@ bool ReadyNativesOn() {
       xs::g_scissor_packets = &sub_82439C20;
       xs::g_begin_vertices = &sub_8244C450;
       xs::g_vertex_copy = &sub_82A3CD80;
+      ::any360::host::rexglue::d3d_draw::g_runtime.destroy_resource = &sub_82441050;
     }
     return enabled;
   }();
@@ -98,8 +100,8 @@ SIMPSONS_BIND_READY(82444BD8, D3dState<::any360::host::rexglue::xdk::d3d_state::
 
 // The render state setters, through the device fields of this title's layout (src/d3d_layout.h): the blend words,
 // mode_control, color_control, depth_control, depth_word, reset_index, wrapping, clip_control, vte_control,
-// poly_offset, index_buffer and a stage's fetch constant. Addresses from Any360's db/xdk.json and
-// titles/simpsons/d3d_names.json (matched to Crackdown's by instructions).
+// poly_offset and index_buffer (no texture stage until the layout's fetch_constants is fixed). Addresses from
+// Any360's db/xdk.json and titles/simpsons/d3d_names.json (matched to Crackdown's by instructions).
 namespace {
 namespace xs = ::any360::host::rexglue::xdk::d3d_state;
 namespace xf = ::any360::xdk::d3d_fields;
@@ -151,7 +153,9 @@ SIMPSONS_BIND_READY(8243B960, D3dState<xs::Field<xf::kHiZControlBit3>>)
 SIMPSONS_BIND_READY(8243B990, D3dState<xs::Field<xf::kHiZControlBit2>>)
 SIMPSONS_BIND_READY(8243B9C0, D3dState<xs::Field<xf::kHiZControlBit5>>)
 SIMPSONS_BIND_READY(8243B9F0, D3dState<xs::Field<xf::kHiZControlByte1>>)
-SIMPSONS_BIND_READY(82466608, D3dState<xs::Field<xf::kBorderColor>>)
+// SetSamplerState_BorderColor 82466608 stays unbound: it writes a stage fetch constant from the layout's
+// fetch_constants, which is 1152 in this title, not 1172 (fn-handler 2026-12-23); the layout tool's fix gives the
+// corrected header.
 
 // The vertex declaration; the viewport and scissor, their packets through the window scissor's function
 // (sub_82439C20, the generated code): the frames of this title's ApplyScissor, viewport function and SetViewport are the
@@ -170,9 +174,17 @@ SIMPSONS_BIND_READY(8244C910, D3dState<xs::DrawVerticesUp>)
 // The recording buffer's append.
 SIMPSONS_BIND_READY(824429B8, D3dBufferAppend)
 
-// Any360's d3d_draw.h handlers (resources' reference counts 82441690/82441708, LinkShaders 8245F560, the window
-// scissor's packets 82439C20, the fetch constants 8245EB08) stay unbound: xdk_verify does not compare them, and
-// fn-handler's freeze of 2026-12-23 holds new binds of them until its instruction-by-instruction comparison.
+// Any360's d3d_draw.h handlers. The resources' reference counts fit this title's code (fn-handler's comparison of
+// 2026-12-23; Release destroys through sub_82441050). LinkShaders 8245F560 (arguments in r4-r7), the window scissor's
+// packets 82439C20 (tests another bit) and the fetch constants 8245EB08 (wait for the layout fix) stay unbound.
+#define SIMPSONS_BIND_READY_D3D(address, handler)                                                          \
+  extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
+  extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
+    if (!ReadyNativesOn()) return __imp__sub_##address(ctx, base);                                         \
+    ::any360::host::rexglue::d3d_draw::handler(ctx, base, &__imp__sub_##address);                          \
+  }
+SIMPSONS_BIND_READY_D3D(82441690, ResourceAddRefOrOriginal)
+SIMPSONS_BIND_READY_D3D(82441708, ResourceReleaseOrOriginal)
 
 // XAudio (Any360's tools/xaudio_bindings.py simpsons): the mix (lock 0x82E2D980, XMemSet sub_82B75758 steps by the
 // global 0x82CFE4C4; its ramp sub_82C3DA80 has another form than the native's and runs its own code), the I3DL2
