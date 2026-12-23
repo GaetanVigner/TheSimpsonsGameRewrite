@@ -210,6 +210,14 @@ SIMPSONS_BIND_READY_WITH(82C6EA78, XAudioFill, 4096)
 // D3DX's texture loader's zlib 1.1.4 inflate_fast and libpng 1.0.5 png_read_filter_row.
 SIMPSONS_BIND_READY(82C16628, ZlibInflateFast)
 SIMPSONS_BIND_READY(82BFA728, PngReadFilterRow)
+// The C runtime's asin and atan2, the same code as Crackdown's (fn-handler, 2026-12-24; tools/xdk_crt.py does not find
+// them): where this build keeps their tables.
+namespace {
+constexpr ::any360::xdk::CrtAsinBuild kAsinBuild{0x82CFA3D0};
+constexpr ::any360::xdk::CrtAtan2Build kAtan2Build{0x82CFA300};
+}  // namespace
+SIMPSONS_BIND_READY_WITH(82A42810, CrtAsin, kAsinBuild)
+SIMPSONS_BIND_READY_WITH(82A3E528, CrtAtan2, kAtan2Build)
 
 // The command buffer's segments and the ring (SegmentEnd, SegmentClose, KickOff, AddCallsToPrimaryBuffer, the kick,
 // BlockOnFence, BlockUntilIdle, the resource unlock, D3DVertexBuffer_Lock / _Unlock) are not bound: this title's
