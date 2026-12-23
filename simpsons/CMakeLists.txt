@@ -60,7 +60,9 @@ if(SIMPSONS_ANY360_DIR)
     target_link_libraries(simpsons PRIVATE any360_host_rexglue)
     # The C runtime functions Any360 has natives for, found in the generated code by their instructions (Any360's
     # tools/xdk_crt.py) and bound at build time; those under any360_xdk_unchecked run their own code until checked.
-    any360_bind_xdk_crt(simpsons "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
+    # src/ring_wait.cpp defines the GPU wait step (sub_82452018) with REX_FUNC, which xdk_crt.py's own-source scan
+    # does not see: left out by hand.
+    any360_bind_xdk_crt(simpsons "${CMAKE_CURRENT_SOURCE_DIR}/generated/default" 82452018)
     # This SDK's runtime exports parts of rex::graphics::SpirvShaderTranslator, which Any360 vendors under the same
     # name (layer/gfx/third_party/xenos_shader): the vendored library goes ahead of the runtime's import library on
     # the link line, so Any360's code gets its own copy instead of a duplicate.
