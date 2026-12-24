@@ -161,7 +161,9 @@ SIMPSONS_BIND_READY(8243B9F0, D3dState<xs::Field<xf::kHiZControlByte1>>)
 // The vertex declaration; the viewport and scissor, their packets through the window scissor's function
 // (sub_82439C20, the generated code): the frames of this title's ApplyScissor, viewport function and SetViewport are the
 // natives' (112, 176 and 128 bytes).
-SIMPSONS_BIND_READY(8243C768, D3dState<xs::SetVertexDeclaration>)
+// SetVertexDeclaration (r3 the device, called for every draw) also starts the D3D self-test (any360_d3d_selftest):
+// the only device binds before were SetShader's, unbound since 30986b6d.
+SIMPSONS_BIND_READY_DEVICE(8243C768, D3dState<xs::SetVertexDeclaration>)
 SIMPSONS_BIND_READY(8243C430, D3dState<xs::ApplyScissor>)
 SIMPSONS_BIND_READY(8243CE80, D3dState<xs::ViewportFloats>)
 SIMPSONS_BIND_READY(8243D0F8, D3dState<xs::Viewport>)
