@@ -191,6 +191,10 @@ struct FPSCRRegister {
   static constexpr size_t RoundMaskVal = Platform::RoundMaskVal;
   static constexpr size_t FlushMask = Platform::FlushMask;
 
+  // Bits the guest owns (ReXGlue 0.10's definition). Temporary: Any360's engine_natives.cpp needs it until Any360
+  // falls back on SDKs without it.
+  static constexpr uint32_t GuestMask = uint32_t(RoundMaskVal) | uint32_t(FlushMask);
+
   inline uint32_t getcsr() noexcept { return Platform::getcsr(); }
   inline void setcsr(uint32_t csr) noexcept { Platform::setcsr(csr); }
 
