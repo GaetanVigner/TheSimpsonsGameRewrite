@@ -177,8 +177,9 @@ SIMPSONS_BIND_READY(8244C910, D3dState<xs::DrawVerticesUp>)
 // The recording buffer's append.
 SIMPSONS_BIND_READY(824429B8, D3dBufferAppend)
 
-// Any360's d3d_draw.h handlers. The resources' reference counts fit this title's code (fn-handler's comparison of
-// 2026-12-23; Release destroys through sub_82441050). LinkShaders 8245F560 (arguments in r4-r7), the window scissor's
+// Any360's d3d_draw.h handlers. The resources' reference counts are unproven: they were only read against this
+// title's code (fn-handler 2026-12-23; Release destroys through sub_82441050), xdk_verify does not check them, and
+// they wait for a D3D self-test case of their own (docs/NATIVES_TRACKING.md in Any360). LinkShaders 8245F560 (arguments in r4-r7), the window scissor's
 // packets 82439C20 (tests another bit) and the fetch constants 8245EB08 (wait for the layout fix) stay unbound.
 #define SIMPSONS_BIND_READY_D3D(address, handler)                                                          \
   extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
