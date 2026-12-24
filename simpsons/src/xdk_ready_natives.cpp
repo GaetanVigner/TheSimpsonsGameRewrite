@@ -1,7 +1,7 @@
 // Functions of the XDK's libraries that Any360 has native and that this title has not been checked with in game yet
 // (Any360's db/platform_functions.json, "ready"). Bound here behind simpsons_ready_natives, off by default: with it
 // off each runs its own code; with it on (and any360_xdk_natives on) each runs Any360's native with its own code as
-// the fallback, and the D3D device layout of this title's runtime (src/d3d_layout.h, from Any360's
+// the fallback, and the D3D device layout of this title's runtime (d3d_layout.h, written by the build from Any360's
 // titles/simpsons/d3d_layout.json) is set before the first of them runs.
 //
 // The addresses are this title's builds of the functions: the CRT's inside its CRT range (titles/simpsons/
@@ -101,10 +101,7 @@ SIMPSONS_BIND_READY(82CADFC8, CrtWcsncpy)
 // from them.
 #define SIMPSONS_BIND_READY_DEVICE(address, handler)                                                         extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                           extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                                   if (!ReadyNativesOn()) return __imp__sub_##address(ctx, base);                                             ::any360::host::rexglue::d3d::SawDevice(ctx, base, ctx.r3.u32);                                            ::any360::host::rexglue::xdk::handler(ctx, base, &__imp__sub_##address);                                 }
 
-// The D3D runtime: the shaders set, the dirty constants' upload.
-// SetShader (82445578 vertex, 82445278 pixel) stays unbound: its shader program writes the fetch constants from the
-// layout's fetch_constants, 1172 in src/d3d_layout.h where this title's runtime uses 1152 (fn-handler 2026-12-23),
-// until the layout tool's corrected header.
+// The D3D runtime: the dirty constants' upload.
 SIMPSONS_BIND_READY_WITH(8245E8C8, D3dDirtyWords, simpsons_d3d::kLayout.command_cursor)
 
 // The command buffer's small writers (Any360's any360/xdk/d3d_buffer.h): RingAlloc, BeginVizQuery, EndVizQuery,
@@ -116,9 +113,10 @@ SIMPSONS_BIND_READY(8244EEA8, D3dState<::any360::host::rexglue::xdk::d3d_state::
 SIMPSONS_BIND_READY(8244EF78, D3dState<::any360::host::rexglue::xdk::d3d_state::EndVizQuery>)
 SIMPSONS_BIND_READY(82444BD8, D3dState<::any360::host::rexglue::xdk::d3d_state::GpuBeginShaderConstantF4>)
 
-// The render state setters, through the device fields of this title's layout (src/d3d_layout.h): the blend words,
+// The render state setters, through the device fields of this title's layout (d3d_layout.h): the blend words,
 // mode_control, color_control, depth_control, depth_word, reset_index, wrapping, clip_control, vte_control,
-// poly_offset and index_buffer (no texture stage until the layout's fetch_constants is fixed). Addresses from
+// poly_offset, index_buffer, the sampler stages' fetch constants, the bool and int shader constants and the pixel
+// shader. Addresses from
 // Any360's db/xdk.json and titles/simpsons/d3d_names.json (matched to Crackdown's by instructions).
 namespace {
 namespace xs = ::any360::host::rexglue::xdk::d3d_state;
@@ -172,9 +170,21 @@ SIMPSONS_BIND_READY(8243B960, D3dState<xs::Field<xf::kHiZControlBit3>>)
 SIMPSONS_BIND_READY(8243B990, D3dState<xs::Field<xf::kHiZControlBit2>>)
 SIMPSONS_BIND_READY(8243B9C0, D3dState<xs::Field<xf::kHiZControlBit5>>)
 SIMPSONS_BIND_READY(8243B9F0, D3dState<xs::Field<xf::kHiZControlByte1>>)
-// SetSamplerState_BorderColor 82466608 stays unbound: it writes a stage fetch constant from the layout's
-// fetch_constants, which is 1152 in this title, not 1172 (fn-handler 2026-12-23); the layout tool's fix gives the
-// corrected header.
+SIMPSONS_BIND_READY(8243BB38, D3dState<xs::SamplerLodFlag<1>>)
+SIMPSONS_BIND_READY(8243BCC8, D3dState<xs::SamplerLodFlag<0>>)
+SIMPSONS_BIND_READY(8243BD60, D3dState<xs::Field<xf::kMipFilter>>)
+SIMPSONS_BIND_READY(8243C180, D3dState<xs::Field<xf::kAddressU>>)
+SIMPSONS_BIND_READY(8243C1D0, D3dState<xs::Field<xf::kAddressV>>)
+SIMPSONS_BIND_READY(8243C220, D3dState<xs::Field<xf::kAddressW>>)
+SIMPSONS_BIND_READY(8243C270, D3dState<xs::Field<xf::kTrilinearThreshold>>)
+SIMPSONS_BIND_READY(8243C2C8, D3dState<xs::Field<xf::kHGradientExpAdjust>>)
+SIMPSONS_BIND_READY(8243C320, D3dState<xs::Field<xf::kVGradientExpAdjust>>)
+SIMPSONS_BIND_READY(8243C378, D3dState<xs::Field<xf::kForceBorderWToMax>>)
+SIMPSONS_BIND_READY(82444F20, D3dState<xs::BoolConstants<false>>)
+SIMPSONS_BIND_READY(82444F80, D3dState<xs::BoolConstants<true>>)
+SIMPSONS_BIND_READY(82445070, D3dState<xs::IntConstants<false>>)
+SIMPSONS_BIND_READY(824450C8, D3dState<xs::IntConstants<true>>)
+SIMPSONS_BIND_READY(82445278, D3dState<xs::SetShader<false>>)
 
 // The vertex declaration; the viewport and scissor, their packets through the window scissor's function
 // (sub_82439C20, the generated code): the frames of this title's ApplyScissor, viewport function and SetViewport are the
@@ -194,6 +204,17 @@ SIMPSONS_BIND_READY(8243E520, D3dState<xs::TextureLevelBytes>)
 SIMPSONS_BIND_READY(8244C910, D3dState<xs::DrawVerticesUp>)
 // The recording buffer's append.
 SIMPSONS_BIND_READY(824429B8, D3dBufferAppend)
+
+// Behind simpsons_unproven_natives (off by default), with no proof on this title's code yet (docs/NATIVES_TRACKING.md
+// in Any360): SetVertexShader and SetSamplerState_BorderColor, each with its self-test case below.
+#define SIMPSONS_BIND_UNPROVEN(address, handler)                                                           \
+  extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
+  extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
+    if (!UnprovenNativesOn()) return __imp__sub_##address(ctx, base);                                      \
+    ::any360::host::rexglue::xdk::handler(ctx, base, &__imp__sub_##address);                               \
+  }
+SIMPSONS_BIND_UNPROVEN(82445578, D3dState<xs::SetShader<true>>)
+SIMPSONS_BIND_UNPROVEN(82466608, D3dState<xs::Field<xf::kBorderColor>>)
 
 // Any360's d3d_draw.h handlers, behind simpsons_unproven_natives (off by default): the resources' reference counts
 // (Release destroys through sub_82441050) have no in-game proof in this title yet (docs/NATIVES_TRACKING.md in
@@ -437,5 +458,39 @@ ANY360_D3D_CASE(state_8244c910, "DrawVerticesUp (8244C910)", __imp__sub_8244C910
 // The resources' reference counts (behind simpsons_unproven_natives).
 ANY360_D3D_CASE(resource_addref, "Resource AddRef (82441690)", __imp__sub_82441690, state::ResourceRefCountCase<false>);
 ANY360_D3D_CASE(resource_release, "Resource Release (82441708)", __imp__sub_82441708, state::ResourceRefCountCase<true>);
+ANY360_D3D_CASE(state_8243bb38, "SetSamplerState LOD flag 1 (8243BB38)", __imp__sub_8243BB38,
+                State<xs::SamplerLodFlag<1>, cs::SamplerStates>);
+ANY360_D3D_CASE(state_8243bcc8, "SetSamplerState LOD flag 0 (8243BCC8)", __imp__sub_8243BCC8,
+                State<xs::SamplerLodFlag<0>, cs::SamplerStates>);
+ANY360_D3D_CASE(state_8243bd60, "Field_SetSamplerState_MipFilter (8243BD60)", __imp__sub_8243BD60,
+                State<xs::Field<xf::kMipFilter>, cs::FieldInputs<xf::kMipFilter>>);
+ANY360_D3D_CASE(state_8243c180, "Field_SetSamplerState_AddressU (8243C180)", __imp__sub_8243C180,
+                State<xs::Field<xf::kAddressU>, cs::FieldInputs<xf::kAddressU>>);
+ANY360_D3D_CASE(state_8243c1d0, "Field_SetSamplerState_AddressV (8243C1D0)", __imp__sub_8243C1D0,
+                State<xs::Field<xf::kAddressV>, cs::FieldInputs<xf::kAddressV>>);
+ANY360_D3D_CASE(state_8243c220, "Field_SetSamplerState_AddressW (8243C220)", __imp__sub_8243C220,
+                State<xs::Field<xf::kAddressW>, cs::FieldInputs<xf::kAddressW>>);
+ANY360_D3D_CASE(state_8243c270, "Field_SetSamplerState_TrilinearThreshold (8243C270)", __imp__sub_8243C270,
+                State<xs::Field<xf::kTrilinearThreshold>, cs::FieldInputs<xf::kTrilinearThreshold>>);
+ANY360_D3D_CASE(state_8243c2c8, "Field_SetSamplerState_HGradientExpAdjust (8243C2C8)", __imp__sub_8243C2C8,
+                State<xs::Field<xf::kHGradientExpAdjust>, cs::FieldInputs<xf::kHGradientExpAdjust>>);
+ANY360_D3D_CASE(state_8243c320, "Field_SetSamplerState_VGradientExpAdjust (8243C320)", __imp__sub_8243C320,
+                State<xs::Field<xf::kVGradientExpAdjust>, cs::FieldInputs<xf::kVGradientExpAdjust>>);
+ANY360_D3D_CASE(state_8243c378, "Field_D3D_SetSamplerForceBorderWToMax (8243C378)", __imp__sub_8243C378,
+                State<xs::Field<xf::kForceBorderWToMax>, cs::FieldInputs<xf::kForceBorderWToMax>>);
+ANY360_D3D_CASE(state_82466608, "SetSamplerState_BorderColor (82466608)", __imp__sub_82466608,
+                State<xs::Field<xf::kBorderColor>, cs::FieldInputs<xf::kBorderColor>>);
+ANY360_D3D_CASE(state_82444f20, "Vertex bool constants (82444F20)", __imp__sub_82444F20,
+                State<xs::BoolConstants<false>, cs::Constants<128, 4>>);
+ANY360_D3D_CASE(state_82444f80, "Pixel bool constants (82444F80)", __imp__sub_82444F80,
+                State<xs::BoolConstants<true>, cs::Constants<128, 4>>);
+ANY360_D3D_CASE(state_82445070, "Vertex int constants (82445070)", __imp__sub_82445070,
+                State<xs::IntConstants<false>, cs::Constants<16, 16>>);
+ANY360_D3D_CASE(state_824450c8, "Pixel int constants (824450C8)", __imp__sub_824450C8,
+                State<xs::IntConstants<true>, cs::Constants<16, 16>>);
+ANY360_D3D_CASE(state_82445278, "SetPixelShader (82445278)", __imp__sub_82445278,
+                State<xs::SetShader<false>, cs::Shader<false>>);
+ANY360_D3D_CASE(state_82445578, "SetVertexShader (82445578)", __imp__sub_82445578,
+                State<xs::SetShader<true>, cs::Shader<true>>);
 
 #endif  // SIMPSONS_ANY360
