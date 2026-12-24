@@ -124,6 +124,7 @@ namespace {
 namespace xs = ::any360::host::rexglue::xdk::d3d_state;
 namespace xf = ::any360::xdk::d3d_fields;
 using BlendField = ::any360::xdk::D3dBlendField;
+namespace cs = ::any360::host::rexglue::d3d::state;
 }  // namespace
 SIMPSONS_BIND_READY(8243A010, D3dState<xs::BlendEnable>)
 SIMPSONS_BIND_READY(8243A3A0, D3dState<xs::SeparateAlphaBlend>)
@@ -320,5 +321,121 @@ struct SimpsonsBufferAppend {
 }  // namespace any360::host::rexglue::d3d
 extern "C" void __imp__sub_824429B8(PPCContext& __restrict ctx, uint8_t* base);
 ANY360_D3D_CASE(buffer_append, "buffer append", __imp__sub_824429B8, SimpsonsBufferAppend);
+
+// The state setters' and texture functions' cases (one a bind above), the generic inputs of Any360's d3d_cases.h.
+ANY360_D3D_CASE(state_8243a010, "BlendEnable (8243A010)", __imp__sub_8243A010,
+                State<xs::BlendEnable, cs::Blend>);
+ANY360_D3D_CASE(state_8243a3a0, "SeparateAlphaBlend (8243A3A0)", __imp__sub_8243A3A0,
+                State<xs::SeparateAlphaBlend, cs::Blend>);
+ANY360_D3D_CASE(state_8243a130, "BlendField BlendField kColorSource (8243A130)", __imp__sub_8243A130,
+                State<xs::BlendField<BlendField::kColorSource>, cs::Blend>);
+ANY360_D3D_CASE(state_8243a0a0, "BlendField BlendField kColorOperation (8243A0A0)", __imp__sub_8243A0A0,
+                State<xs::BlendField<BlendField::kColorOperation>, cs::Blend>);
+ANY360_D3D_CASE(state_8243a1c0, "BlendField BlendField kColorDestination (8243A1C0)", __imp__sub_8243A1C0,
+                State<xs::BlendField<BlendField::kColorDestination>, cs::Blend>);
+ANY360_D3D_CASE(state_8243a2c0, "BlendField BlendField kAlphaSource (8243A2C0)", __imp__sub_8243A2C0,
+                State<xs::BlendField<BlendField::kAlphaSource>, cs::Blend>);
+ANY360_D3D_CASE(state_8243a250, "BlendField BlendField kAlphaOperation (8243A250)", __imp__sub_8243A250,
+                State<xs::BlendField<BlendField::kAlphaOperation>, cs::Blend>);
+ANY360_D3D_CASE(state_8243a330, "BlendField BlendField kAlphaDestination (8243A330)", __imp__sub_8243A330,
+                State<xs::BlendField<BlendField::kAlphaDestination>, cs::Blend>);
+ANY360_D3D_CASE(state_8243a4d0, "BlendFactor (8243A4D0)", __imp__sub_8243A4D0,
+                State<xs::BlendFactor, cs::RenderStateFields>);
+ANY360_D3D_CASE(state_82439f00, "CullMode (82439F00)", __imp__sub_82439F00,
+                State<xs::CullMode, cs::RenderStateFields>);
+ANY360_D3D_CASE(state_82439f60, "AlphaTestEnable (82439F60)", __imp__sub_82439F60,
+                State<xs::AlphaTestEnable, cs::RenderStateFields>);
+ANY360_D3D_CASE(state_8243a4a0, "AlphaFunc (8243A4A0)", __imp__sub_8243A4A0,
+                State<xs::AlphaFunc, cs::RenderStateFields>);
+ANY360_D3D_CASE(state_8243a708, "ZWriteEnable (8243A708)", __imp__sub_8243A708,
+                State<xs::ZWriteEnable, cs::RenderStateFields>);
+ANY360_D3D_CASE(state_8243aa48, "ClipPlaneEnable (8243AA48)", __imp__sub_8243AA48,
+                State<xs::ClipPlaneEnable, cs::RenderStateFields>);
+ANY360_D3D_CASE(state_8243aaa0, "SlopeScaleDepthBias (8243AAA0)", __imp__sub_8243AAA0,
+                State<xs::SlopeScaleDepthBias, cs::RenderStateFields>);
+ANY360_D3D_CASE(state_8243ab68, "DepthBias (8243AB68)", __imp__sub_8243AB68,
+                State<xs::DepthBias, cs::DepthBias>);
+ANY360_D3D_CASE(state_8243b260, "ViewportEnable (8243B260)", __imp__sub_8243B260,
+                State<xs::ViewportEnable, cs::ViewportEnable>);
+ANY360_D3D_CASE(state_82445798, "SetIndices (82445798)", __imp__sub_82445798,
+                State<xs::SetIndices, cs::RenderStateFields>);
+ANY360_D3D_CASE(state_82439f30, "Field xf kFillMode (82439F30)", __imp__sub_82439F30,
+                State<xs::Field<xf::kFillMode>, cs::FieldInputs<xf::kFillMode>>);
+ANY360_D3D_CASE(state_8243ac10, "Field xf kMultiSampleAntiAlias (8243AC10)", __imp__sub_8243AC10,
+                State<xs::Field<xf::kMultiSampleAntiAlias>, cs::FieldInputs<xf::kMultiSampleAntiAlias>>);
+ANY360_D3D_CASE(state_8243b750, "Field xf kPrimitiveResetEnable (8243B750)", __imp__sub_8243B750,
+                State<xs::Field<xf::kPrimitiveResetEnable>, cs::FieldInputs<xf::kPrimitiveResetEnable>>);
+ANY360_D3D_CASE(state_8243b780, "Field xf kPrimitiveResetIndex (8243B780)", __imp__sub_8243B780,
+                State<xs::Field<xf::kPrimitiveResetIndex>, cs::FieldInputs<xf::kPrimitiveResetIndex>>);
+ANY360_D3D_CASE(state_8243a738, "Field xf kZFunc (8243A738)", __imp__sub_8243A738,
+                State<xs::Field<xf::kZFunc>, cs::FieldInputs<xf::kZFunc>>);
+ANY360_D3D_CASE(state_8243a7b0, "Field xf kTwoSidedStencilMode (8243A7B0)", __imp__sub_8243A7B0,
+                State<xs::Field<xf::kTwoSidedStencilMode>, cs::FieldInputs<xf::kTwoSidedStencilMode>>);
+ANY360_D3D_CASE(state_8243a7e8, "Field xf kStencilFunc (8243A7E8)", __imp__sub_8243A7E8,
+                State<xs::Field<xf::kStencilFunc>, cs::FieldInputs<xf::kStencilFunc>>);
+ANY360_D3D_CASE(state_8243a818, "Field xf kStencilFail (8243A818)", __imp__sub_8243A818,
+                State<xs::Field<xf::kStencilFail>, cs::FieldInputs<xf::kStencilFail>>);
+ANY360_D3D_CASE(state_8243a888, "Field xf kStencilPass (8243A888)", __imp__sub_8243A888,
+                State<xs::Field<xf::kStencilPass>, cs::FieldInputs<xf::kStencilPass>>);
+ANY360_D3D_CASE(state_8243a850, "Field xf kStencilZFail (8243A850)", __imp__sub_8243A850,
+                State<xs::Field<xf::kStencilZFail>, cs::FieldInputs<xf::kStencilZFail>>);
+ANY360_D3D_CASE(state_8243a8b8, "Field xf kCcwStencilFunc (8243A8B8)", __imp__sub_8243A8B8,
+                State<xs::Field<xf::kCcwStencilFunc>, cs::FieldInputs<xf::kCcwStencilFunc>>);
+ANY360_D3D_CASE(state_8243a8e8, "Field xf kCcwStencilFail (8243A8E8)", __imp__sub_8243A8E8,
+                State<xs::Field<xf::kCcwStencilFail>, cs::FieldInputs<xf::kCcwStencilFail>>);
+ANY360_D3D_CASE(state_8243a958, "Field xf kCcwStencilPass (8243A958)", __imp__sub_8243A958,
+                State<xs::Field<xf::kCcwStencilPass>, cs::FieldInputs<xf::kCcwStencilPass>>);
+ANY360_D3D_CASE(state_8243a920, "Field xf kCcwStencilZFail (8243A920)", __imp__sub_8243A920,
+                State<xs::Field<xf::kCcwStencilZFail>, cs::FieldInputs<xf::kCcwStencilZFail>>);
+ANY360_D3D_CASE(state_8243b7a8, "Field xf kAlphaToMaskEnable (8243B7A8)", __imp__sub_8243B7A8,
+                State<xs::Field<xf::kAlphaToMaskEnable>, cs::FieldInputs<xf::kAlphaToMaskEnable>>);
+ANY360_D3D_CASE(state_8243b7d8, "Field xf kAlphaToMaskOffsets (8243B7D8)", __imp__sub_8243B7D8,
+                State<xs::Field<xf::kAlphaToMaskOffsets>, cs::FieldInputs<xf::kAlphaToMaskOffsets>>);
+ANY360_D3D_CASE(state_8243af00, "Field xf kWrap0 (8243AF00)", __imp__sub_8243AF00,
+                State<xs::Field<xf::kWrap0>, cs::FieldInputs<xf::kWrap0>>);
+ANY360_D3D_CASE(state_8243af20, "Field xf kWrap1 (8243AF20)", __imp__sub_8243AF20,
+                State<xs::Field<xf::kWrap1>, cs::FieldInputs<xf::kWrap1>>);
+ANY360_D3D_CASE(state_8243af48, "Field xf kWrap2 (8243AF48)", __imp__sub_8243AF48,
+                State<xs::Field<xf::kWrap2>, cs::FieldInputs<xf::kWrap2>>);
+ANY360_D3D_CASE(state_8243af70, "Field xf kWrap3 (8243AF70)", __imp__sub_8243AF70,
+                State<xs::Field<xf::kWrap3>, cs::FieldInputs<xf::kWrap3>>);
+ANY360_D3D_CASE(state_8243af98, "Field xf kWrap4 (8243AF98)", __imp__sub_8243AF98,
+                State<xs::Field<xf::kWrap4>, cs::FieldInputs<xf::kWrap4>>);
+ANY360_D3D_CASE(state_8243afc0, "Field xf kWrap5 (8243AFC0)", __imp__sub_8243AFC0,
+                State<xs::Field<xf::kWrap5>, cs::FieldInputs<xf::kWrap5>>);
+ANY360_D3D_CASE(state_8243afe8, "Field xf kWrap6 (8243AFE8)", __imp__sub_8243AFE8,
+                State<xs::Field<xf::kWrap6>, cs::FieldInputs<xf::kWrap6>>);
+ANY360_D3D_CASE(state_8243b010, "Field xf kWrap7 (8243B010)", __imp__sub_8243B010,
+                State<xs::Field<xf::kWrap7>, cs::FieldInputs<xf::kWrap7>>);
+ANY360_D3D_CASE(state_8243b960, "Field xf kHiZControlBit3 (8243B960)", __imp__sub_8243B960,
+                State<xs::Field<xf::kHiZControlBit3>, cs::FieldInputs<xf::kHiZControlBit3>>);
+ANY360_D3D_CASE(state_8243b990, "Field xf kHiZControlBit2 (8243B990)", __imp__sub_8243B990,
+                State<xs::Field<xf::kHiZControlBit2>, cs::FieldInputs<xf::kHiZControlBit2>>);
+ANY360_D3D_CASE(state_8243b9c0, "Field xf kHiZControlBit5 (8243B9C0)", __imp__sub_8243B9C0,
+                State<xs::Field<xf::kHiZControlBit5>, cs::FieldInputs<xf::kHiZControlBit5>>);
+ANY360_D3D_CASE(state_8243b9f0, "Field xf kHiZControlByte1 (8243B9F0)", __imp__sub_8243B9F0,
+                State<xs::Field<xf::kHiZControlByte1>, cs::FieldInputs<xf::kHiZControlByte1>>);
+ANY360_D3D_CASE(state_8243c768, "SetVertexDeclaration (8243C768)", __imp__sub_8243C768,
+                State<xs::SetVertexDeclaration, cs::VertexDeclaration>);
+ANY360_D3D_CASE(state_8243c430, "ApplyScissor (8243C430)", __imp__sub_8243C430,
+                State<xs::ApplyScissor, cs::Viewports<0>>);
+ANY360_D3D_CASE(state_8243ce80, "ViewportFloats (8243CE80)", __imp__sub_8243CE80,
+                State<xs::ViewportFloats, cs::Viewports<1>>);
+ANY360_D3D_CASE(state_8243d0f8, "Viewport (8243D0F8)", __imp__sub_8243D0F8,
+                State<xs::Viewport, cs::Viewports<2>>);
+ANY360_D3D_CASE(state_82440af0, "ResourceType (82440AF0)", __imp__sub_82440AF0,
+                State<xs::ResourceType, cs::ResourceTypes>);
+ANY360_D3D_CASE(state_8243e2a8, "FormatBlock (8243E2A8)", __imp__sub_8243E2A8,
+                State<xs::FormatBlock, cs::FormatBlocks>);
+ANY360_D3D_CASE(state_8243ded8, "TextureDimensions (8243DED8)", __imp__sub_8243DED8,
+                State<xs::TextureDimensions, cs::TextureDimensionInputs>);
+ANY360_D3D_CASE(state_8243e520, "TextureLevelBytes (8243E520)", __imp__sub_8243E520,
+                State<xs::TextureLevelBytes, cs::TextureLevelInputs>);
+ANY360_D3D_CASE(state_8244c910, "DrawVerticesUp (8244C910)", __imp__sub_8244C910,
+                State<xs::DrawVerticesUp, cs::DrawUps>);
+
+// The resources' reference counts (behind simpsons_unproven_natives).
+ANY360_D3D_CASE(resource_addref, "Resource AddRef (82441690)", __imp__sub_82441690, state::ResourceRefCountCase<false>);
+ANY360_D3D_CASE(resource_release, "Resource Release (82441708)", __imp__sub_82441708, state::ResourceRefCountCase<true>);
 
 #endif  // SIMPSONS_ANY360
