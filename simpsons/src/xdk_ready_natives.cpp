@@ -29,6 +29,8 @@
 
 REXCVAR_DEFINE_BOOL(simpsons_ready_natives, false, "Any360",
                     "Run Any360's natives for the C runtime and D3D functions not yet checked in this title's game");
+REXCVAR_DEFINE_BOOL(simpsons_unproven_natives, false, "Any360",
+                    "Also run the bound Any360 natives not yet proven in this title's game (docs/NATIVES_TRACKING.md)");
 
 // The title's functions the natives below call: the window scissor's packets (the scissor and viewport setters' bl),
 // BeginVertices and the CRT's memcpy (DrawVerticesUP's), and what D3DResource_Release calls on a resource whose count
@@ -40,17 +42,32 @@ extern "C" void sub_82A3CD80(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
 
+void SetUpNatives() {
+  static const bool done = [] {
+    ::any360::host::rexglue::xdk::SetD3dLayout(simpsons_d3d::kLayout);
+    namespace xs = ::any360::host::rexglue::xdk::d3d_state;
+    xs::g_scissor_packets = &sub_82439C20;
+    xs::g_begin_vertices = &sub_8244C450;
+    xs::g_vertex_copy = &sub_82A3CD80;
+    ::any360::host::rexglue::d3d_draw::g_runtime.destroy_resource = &sub_82441050;
+    return true;
+  }();
+  (void)done;
+}
+
 bool ReadyNativesOn() {
   static const bool on = [] {
     const bool enabled = REXCVAR_GET(simpsons_ready_natives);
-    if (enabled) {
-      ::any360::host::rexglue::xdk::SetD3dLayout(simpsons_d3d::kLayout);
-      namespace xs = ::any360::host::rexglue::xdk::d3d_state;
-      xs::g_scissor_packets = &sub_82439C20;
-      xs::g_begin_vertices = &sub_8244C450;
-      xs::g_vertex_copy = &sub_82A3CD80;
-      ::any360::host::rexglue::d3d_draw::g_runtime.destroy_resource = &sub_82441050;
-    }
+    if (enabled) SetUpNatives();
+    return enabled;
+  }();
+  return on;
+}
+
+bool UnprovenNativesOn() {
+  static const bool on = [] {
+    const bool enabled = REXCVAR_GET(simpsons_unproven_natives);
+    if (enabled) SetUpNatives();
     return enabled;
   }();
   return on;
@@ -177,18 +194,18 @@ SIMPSONS_BIND_READY(8244C910, D3dState<xs::DrawVerticesUp>)
 // The recording buffer's append.
 SIMPSONS_BIND_READY(824429B8, D3dBufferAppend)
 
-// Any360's d3d_draw.h handlers. The resources' reference counts are unproven: they were only read against this
-// title's code (fn-handler 2026-12-23; Release destroys through sub_82441050), xdk_verify does not check them, and
-// they wait for a D3D self-test case of their own (docs/NATIVES_TRACKING.md in Any360). LinkShaders 8245F560 (arguments in r4-r7), the window scissor's
-// packets 82439C20 (tests another bit) and the fetch constants 8245EB08 (wait for the layout fix) stay unbound.
-#define SIMPSONS_BIND_READY_D3D(address, handler)                                                          \
+// Any360's d3d_draw.h handlers, behind simpsons_unproven_natives (off by default): the resources' reference counts
+// (Release destroys through sub_82441050) have no in-game proof in this title yet (docs/NATIVES_TRACKING.md in
+// Any360). LinkShaders 8245F560 (arguments in r4-r7), the window scissor's packets 82439C20 (tests another bit) and
+// the fetch constants 8245EB08 stay unbound.
+#define SIMPSONS_BIND_UNPROVEN_D3D(address, handler)                                                       \
   extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
   extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
-    if (!ReadyNativesOn()) return __imp__sub_##address(ctx, base);                                         \
+    if (!UnprovenNativesOn()) return __imp__sub_##address(ctx, base);                                      \
     ::any360::host::rexglue::d3d_draw::handler(ctx, base, &__imp__sub_##address);                          \
   }
-SIMPSONS_BIND_READY_D3D(82441690, ResourceAddRefOrOriginal)
-SIMPSONS_BIND_READY_D3D(82441708, ResourceReleaseOrOriginal)
+SIMPSONS_BIND_UNPROVEN_D3D(82441690, ResourceAddRefOrOriginal)
+SIMPSONS_BIND_UNPROVEN_D3D(82441708, ResourceReleaseOrOriginal)
 
 // XAudio (Any360's tools/xaudio_bindings.py simpsons): the mix (lock 0x82E2D980, XMemSet sub_82B75758 steps by the
 // global 0x82CFE4C4; its ramp sub_82C3DA80 has another form than the native's and runs its own code), the I3DL2
