@@ -216,18 +216,17 @@ SIMPSONS_BIND_READY(824429B8, D3dBufferAppend)
 SIMPSONS_BIND_UNPROVEN(82445578, D3dState<xs::SetShader<true>>)
 SIMPSONS_BIND_UNPROVEN(82466608, D3dState<xs::Field<xf::kBorderColor>>)
 
-// Any360's d3d_draw.h handlers, behind simpsons_unproven_natives (off by default): the resources' reference counts
-// (Release destroys through sub_82441050) have no in-game proof in this title yet (docs/NATIVES_TRACKING.md in
-// Any360). LinkShaders 8245F560 (arguments in r4-r7), the window scissor's packets 82439C20 (tests another bit) and
-// the fetch constants 8245EB08 stay unbound.
-#define SIMPSONS_BIND_UNPROVEN_D3D(address, handler)                                                       \
+// Any360's d3d_draw.h handlers: the resources' reference counts (Release destroys through sub_82441050).
+// LinkShaders 8245F560 (arguments in r4-r7), the window scissor's packets 82439C20 (tests another bit) and the fetch
+// constants 8245EB08 stay unbound.
+#define SIMPSONS_BIND_READY_D3D_DRAW(address, handler)                                                     \
   extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
   extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
-    if (!UnprovenNativesOn()) return __imp__sub_##address(ctx, base);                                      \
+    if (!ReadyNativesOn()) return __imp__sub_##address(ctx, base);                                         \
     ::any360::host::rexglue::d3d_draw::handler(ctx, base, &__imp__sub_##address);                          \
   }
-SIMPSONS_BIND_UNPROVEN_D3D(82441690, ResourceAddRefOrOriginal)
-SIMPSONS_BIND_UNPROVEN_D3D(82441708, ResourceReleaseOrOriginal)
+SIMPSONS_BIND_READY_D3D_DRAW(82441690, ResourceAddRefOrOriginal)
+SIMPSONS_BIND_READY_D3D_DRAW(82441708, ResourceReleaseOrOriginal)
 
 // XAudio (Any360's tools/xaudio_bindings.py simpsons): the mix (lock 0x82E2D980, XMemSet sub_82B75758 steps by the
 // global 0x82CFE4C4; its ramp sub_82C3DA80 has another form than the native's and runs its own code), the I3DL2
@@ -455,7 +454,7 @@ ANY360_D3D_CASE(state_8243e520, "TextureLevelBytes (8243E520)", __imp__sub_8243E
 ANY360_D3D_CASE(state_8244c910, "DrawVerticesUp (8244C910)", __imp__sub_8244C910,
                 State<xs::DrawVerticesUp, cs::DrawUps>);
 
-// The resources' reference counts (behind simpsons_unproven_natives).
+// The resources' reference counts.
 ANY360_D3D_CASE(resource_addref, "Resource AddRef (82441690)", __imp__sub_82441690, state::ResourceRefCountCase<false>);
 ANY360_D3D_CASE(resource_release, "Resource Release (82441708)", __imp__sub_82441708, state::ResourceRefCountCase<true>);
 ANY360_D3D_CASE(state_8243bb38, "SetSamplerState LOD flag 1 (8243BB38)", __imp__sub_8243BB38,
