@@ -1,39 +1,41 @@
 {
  "title": "The Simpsons Game",
- "date": "2026-12-14",
- "any360": "0.1.808 (846d19f5)",
+ "date": "2026-12-25",
+ "any360": "0.1.1391 (20f18942)",
  "system_calls": {
   "total": 317,
-  "any360": 317,
+  "any360": 0,
+  "opt-in": 300,
   "ready": 0,
+  "unbound": 13,
   "runtime": 0,
-  "stub": 0,
+  "stub": 4,
   "missing": 0
  },
  "gpu_units": {
-  "total": 285,
+  "total": 286,
   "native": 285,
   "bound": true
  },
  "functions": {
   "total": 81874,
-  "native": 52,
+  "native": 142,
   "verified": 0,
-  "library": 16200,
-  "middleware": 7520,
-  "recompiled": 58102
+  "library": 16118,
+  "middleware": 7671,
+  "recompiled": 57943
  },
  "game_functions": {
-  "total": 58125,
-  "native": 23,
+  "total": 57965,
+  "native": 22,
   "verified": 0
  },
  "instructions": {
   "total": 2938307,
-  "native": 2686,
+  "native": 6764,
   "verified": 0,
-  "library": 884156,
-  "middleware": 311865,
-  "recompiled": 1739600
+  "library": 880289,
+  "middleware": 315231,
+  "recompiled": 1736023
  }
 }
