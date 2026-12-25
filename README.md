@@ -113,6 +113,12 @@ The other Xbox 360 games recompiled on Any360, each with the same report:
 How Any360 is designed and how far it is: [the project page](https://github.com/GaetanVigner/Any360), [its progress](https://github.com/GaetanVigner/Any360/blob/main/docs/progress.svg), [the rule native functions follow](https://github.com/GaetanVigner/Any360/blob/main/docs/NATIVE_FUNCTIONS.md).
 
 <!-- title_readme:built-on end -->
+## What still runs on ReXGlue
+
+- With no flags, all of it: `any360::sys` and `any360::gfx` are opt-in (the launch line under Running it).
+- With both bindings on, 13 video calls of the 317 imports: `any360::sys` has them, but no binding include binds them yet, so the reference runtime still answers: VdEnableDisableClockGating, VdGetCurrentDisplayGamma, VdGetCurrentDisplayInformation, VdIsHSIOTrainingSucceeded, VdPersistDisplay, VdQuerySystemCommandBuffer, VdQueryVideoFlags, VdQueryVideoMode, VdRetrainEDRAM, VdRetrainEDRAMWorker, VdSetDisplayMode, VdSetSystemCommandBuffer, XGetVideoMode.
+- The runtime's base: the recompiled code's context and memory, startup, logging and settings.
+
 <!-- title_readme:running begin f85e184f -->
 ## Running it
 
