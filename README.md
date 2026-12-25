@@ -67,7 +67,7 @@ Frame rate uncapped, the same route every launch (tools/any360-route.txt: menus,
 | **System calls** | 0 of 317 on `any360::sys`, 300 more opt-in (behind a flag, ReXGlue answers them by default), 13 more in Any360 but not bound yet (ReXGlue answers them), 4 stubs |
 | **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features (opt-in: ReXGlue's GPU by default) |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
-| **Game code** | 22 of 57,965 functions rewritten in C++ (0.04%) |
+| **Game code** | 20 of 57,959 functions rewritten in C++ (0.03%) |
 
 Updated 2026-12-25, built and tested with Any360 0.1.1391 (20f18942). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->

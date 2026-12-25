@@ -21,21 +21,21 @@
   "total": 81874,
   "native": 142,
   "verified": 0,
-  "library": 16118,
+  "library": 16122,
   "middleware": 7671,
-  "recompiled": 57943
+  "recompiled": 57939
  },
  "game_functions": {
-  "total": 57965,
-  "native": 22,
+  "total": 57959,
+  "native": 20,
   "verified": 0
  },
  "instructions": {
   "total": 2938307,
   "native": 6764,
   "verified": 0,
-  "library": 880289,
+  "library": 880319,
   "middleware": 315231,
-  "recompiled": 1736023
+  "recompiled": 1735993
  }
 }
