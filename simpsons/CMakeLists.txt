@@ -60,9 +60,7 @@ if(SIMPSONS_ANY360_DIR)
     target_link_libraries(simpsons PRIVATE any360_host_rexglue)
     # The C runtime functions Any360 has natives for, found in the generated code by their instructions (Any360's
     # tools/xdk_crt.py) and bound at build time; those under any360_xdk_unchecked run their own code until checked.
-    # src/ring_wait.cpp defines the GPU wait step (sub_82452018) with REX_FUNC, which xdk_crt.py's own-source scan
-    # does not see: left out by hand.
-    any360_bind_xdk_crt(simpsons "${CMAKE_CURRENT_SOURCE_DIR}/generated/default" 82452018)
+    any360_bind_xdk_crt(simpsons "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
     # The D3D device layout of this title's runtime (simpsons_d3d::kLayout, d3d_layout.h), written by the build from
     # Any360's titles/simpsons/d3d_layout.json and checked against the generated code.
     any360_d3d_layout(simpsons simpsons "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
