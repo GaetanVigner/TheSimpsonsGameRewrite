@@ -27,8 +27,8 @@
 #include "any360/host/xdk_natives.h"
 #include "d3d_layout.h"
 
-REXCVAR_DEFINE_BOOL(simpsons_ready_natives, false, "Any360",
-                    "Run Any360's natives for the C runtime and D3D functions not yet checked in this title's game");
+REXCVAR_DEFINE_BOOL(simpsons_ready_natives, true, "Any360",
+                    "Run Any360's natives for the C runtime, D3D and XAudio functions proven in this title's game");
 REXCVAR_DEFINE_BOOL(simpsons_unproven_natives, false, "Any360",
                     "Also run the bound Any360 natives not yet proven in this title's game (docs/NATIVES_TRACKING.md)");
 
@@ -87,15 +87,29 @@ bool UnprovenNativesOn() {
     if (!ReadyNativesOn()) return __imp__sub_##address(ctx, base);                                         \
     ::any360::host::rexglue::xdk::handler(ctx, base, &__imp__sub_##address, value);                        \
   }
+// Behind simpsons_unproven_natives (off by default): bound natives no run of this title has called yet
+// (docs/NATIVES_TRACKING.md in Any360).
+#define SIMPSONS_BIND_UNPROVEN(address, handler)                                                           \
+  extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
+  extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
+    if (!UnprovenNativesOn()) return __imp__sub_##address(ctx, base);                                      \
+    ::any360::host::rexglue::xdk::handler(ctx, base, &__imp__sub_##address);                               \
+  }
+#define SIMPSONS_BIND_UNPROVEN_WITH(address, handler, value)                                               \
+  extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
+  extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
+    if (!UnprovenNativesOn()) return __imp__sub_##address(ctx, base);                                      \
+    ::any360::host::rexglue::xdk::handler(ctx, base, &__imp__sub_##address, value);                        \
+  }
 
 // The C runtime.
-SIMPSONS_BIND_READY(82A48B48, CrtAddExp)
-SIMPSONS_BIND_READY(82A42EA8, CrtIsnan)
-SIMPSONS_BIND_READY(82A48BA8, CrtSptype)
-SIMPSONS_BIND_READY(82A5A5F0, CrtMbtowc)
+SIMPSONS_BIND_UNPROVEN(82A48B48, CrtAddExp)
+SIMPSONS_BIND_UNPROVEN(82A42EA8, CrtIsnan)
+SIMPSONS_BIND_UNPROVEN(82A48BA8, CrtSptype)
+SIMPSONS_BIND_UNPROVEN(82A5A5F0, CrtMbtowc)
 SIMPSONS_BIND_READY(82A41268, CrtWcscpy)
 SIMPSONS_BIND_READY(82A3FED0, CrtWcslen)
-SIMPSONS_BIND_READY(82CADFC8, CrtWcsncpy)
+SIMPSONS_BIND_UNPROVEN(82CADFC8, CrtWcsncpy)
 
 // A D3D function whose r3 is the device: Any360's D3D self-test (any360_d3d_selftest) counts its calls and starts
 // from them.
@@ -206,16 +220,9 @@ SIMPSONS_BIND_READY(8244C910, D3dState<xs::DrawVerticesUp>)
 // The recording buffer's append.
 SIMPSONS_BIND_READY(824429B8, D3dBufferAppend)
 
-// Behind simpsons_unproven_natives (off by default), with no proof on this title's code yet (docs/NATIVES_TRACKING.md
-// in Any360): SetVertexShader and SetSamplerState_BorderColor, each with its self-test case below.
-#define SIMPSONS_BIND_UNPROVEN(address, handler)                                                           \
-  extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
-  extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
-    if (!UnprovenNativesOn()) return __imp__sub_##address(ctx, base);                                      \
-    ::any360::host::rexglue::xdk::handler(ctx, base, &__imp__sub_##address);                               \
-  }
-SIMPSONS_BIND_UNPROVEN(82445578, D3dState<xs::SetShader<true>>)
-SIMPSONS_BIND_UNPROVEN(82466608, D3dState<xs::Field<xf::kBorderColor>>)
+// SetVertexShader and SetSamplerState_BorderColor.
+SIMPSONS_BIND_READY(82445578, D3dState<xs::SetShader<true>>)
+SIMPSONS_BIND_READY(82466608, D3dState<xs::Field<xf::kBorderColor>>)
 
 // Any360's d3d_draw.h handlers: the resources' reference counts (Release destroys through sub_82441050).
 // LinkShaders 8245F560 (arguments in r4-r7), the window scissor's packets 82439C20 (tests another bit) and the fetch
@@ -231,7 +238,8 @@ SIMPSONS_BIND_READY_D3D_DRAW(82441708, ResourceReleaseOrOriginal)
 
 // XAudio (Any360's tools/xaudio_bindings.py simpsons): the mix (lock 0x82E2D980, XMemSet sub_82B75758 steps by the
 // global 0x82CFE4C4; its ramp sub_82C3DA80 has another form than the native's and runs its own code), the I3DL2
-// reverb (build C), both with vmaddfp split; the fills of a block's 256 to 4096 floats.
+// reverb (build C, behind simpsons_unproven_natives), both with vmaddfp split; the fills of a block's 256 to 4096 floats
+// (behind simpsons_unproven_natives).
 extern "C" void __imp__sub_82C3DC08(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82C3DC08(PPCContext& __restrict ctx, uint8_t* base) {
   if (!ReadyNativesOn()) return __imp__sub_82C3DC08(ctx, base);
@@ -240,18 +248,19 @@ extern "C" void sub_82C3DC08(PPCContext& __restrict ctx, uint8_t* base) {
 }
 extern "C" void __imp__sub_82C50660(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82C50660(PPCContext& __restrict ctx, uint8_t* base) {
-  if (!ReadyNativesOn()) return __imp__sub_82C50660(ctx, base);
+  if (!UnprovenNativesOn()) return __imp__sub_82C50660(ctx, base);
   ::any360::host::rexglue::xdk::XAudioI3dl2Reverb(ctx, base, &__imp__sub_82C50660, ::any360::xdk::XAudioI3dl2Build::kC,
                                                   ::any360::xdk::VectorMultiplyAdd::kSplit);
 }
-SIMPSONS_BIND_READY_WITH(82C6E9A8, XAudioFill, 256)
-SIMPSONS_BIND_READY_WITH(82C6E870, XAudioFill, 512)
-SIMPSONS_BIND_READY_WITH(82C6EA10, XAudioFill, 1024)
-SIMPSONS_BIND_READY_WITH(82C6E940, XAudioFill, 2048)
-SIMPSONS_BIND_READY_WITH(82C6EA78, XAudioFill, 4096)
-// D3DX's texture loader's zlib 1.1.4 inflate_fast and libpng 1.0.5 png_read_filter_row.
-SIMPSONS_BIND_READY(82C16628, ZlibInflateFast)
-SIMPSONS_BIND_READY(82BFA728, PngReadFilterRow)
+SIMPSONS_BIND_UNPROVEN_WITH(82C6E9A8, XAudioFill, 256)
+SIMPSONS_BIND_UNPROVEN_WITH(82C6E870, XAudioFill, 512)
+SIMPSONS_BIND_UNPROVEN_WITH(82C6EA10, XAudioFill, 1024)
+SIMPSONS_BIND_UNPROVEN_WITH(82C6E940, XAudioFill, 2048)
+SIMPSONS_BIND_UNPROVEN_WITH(82C6EA78, XAudioFill, 4096)
+// D3DX's texture loader's zlib 1.1.4 inflate_fast and libpng 1.0.5 png_read_filter_row (behind
+// simpsons_unproven_natives).
+SIMPSONS_BIND_UNPROVEN(82C16628, ZlibInflateFast)
+SIMPSONS_BIND_UNPROVEN(82BFA728, PngReadFilterRow)
 // The C runtime's asin and atan2, the same code as Crackdown's (fn-handler, 2026-12-24; tools/xdk_crt.py does not find
 // them): where this build keeps their tables.
 namespace {
