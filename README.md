@@ -64,22 +64,22 @@ Frame rate uncapped, the same route every launch (tools/any360-route.txt: menus,
 
 | | Where it stands |
 |---|---|
-| **System calls** | 0 of 317 on `any360::sys`, 300 more opt-in (behind a flag, ReXGlue answers them by default), 13 more in Any360 but not bound yet (ReXGlue answers them), 4 stubs |
-| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features (opt-in: ReXGlue's GPU by default) |
+| **System calls** | 300 of 317 on `any360::sys`, 13 more in Any360 but not bound yet (ReXGlue answers them), 4 stubs |
+| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
 | **Game code** | 20 of 57,959 functions rewritten in C++ (0.03%) |
 
 Updated 2026-12-25, built and tested with Any360 0.1.1391 (20f18942). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
-<!-- title_readme:stages begin 79e07e32 -->
+<!-- title_readme:stages begin 51d2da1d -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
 | Step | What runs under the game | State here |
 |---|---|---|
 | Recompiled | ReXGlue's runtime: emulated kernel, emulated GPU | the whole game plays, as upstream's port does |
-| System calls | `any360::sys`, native implementations of the Xbox 360 system calls | all eight groups, opt-in on `main` (built with `SIMPSONS_ANY360_DIR`): `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; levels, saves, sound and gamepad checked in game |
-| Graphics | `any360::gfx`, a Vulkan renderer fed by the game's own draw commands | opt-in on `main` (built with `SIMPSONS_ANY360_DIR`): `--any360_gpu=true`; 60 FPS in gameplay and 30 on menus and loading screens (the game's own pacing), as with the runtime's GPU |
+| System calls | `any360::sys`, native implementations of the Xbox 360 system calls | all eight groups, by default in a build with `SIMPSONS_ANY360_DIR` (`--any360_sys_groups=none` for ReXGlue's kernel); levels, saves, sound and gamepad checked in game |
+| Graphics | `any360::gfx`, a Vulkan renderer fed by the game's own draw commands | by default in a build with `SIMPSONS_ANY360_DIR` (`--any360_gpu=false` for ReXGlue's GPU); 60 FPS in gameplay and 30 on menus and loading screens (the game's own pacing), as with the runtime's GPU |
 | Library functions | `any360::xdk`, host versions of the XDK functions linked into the game | 86 functions bound in the port and on by default (`--simpsons_ready_natives=false` runs the game's own): the D3D runtime's render state, sampler and shader setters, viewport and scissor, command buffer writers and DrawVerticesUP, the C runtime's string and math functions, XAudio's mix; each proven in this game, by its own D3D self-test case (84 cases, 0 different) or the in-game verify (87 M calls compared, 0 different), on Any360 0.1.1391. The natives no run has called yet stay behind `--simpsons_unproven_natives=true` |
 | Game code | C++ rewritten function by function, checked against the recompiled original | the first functions replaced by host code (the count is in the table above) |
 
@@ -115,21 +115,21 @@ How Any360 is designed and how far it is: [the project page](https://github.com/
 <!-- title_readme:built-on end -->
 ## What still runs on ReXGlue
 
-- Any360 system groups / GPU are opt-in by flag; ReXGlue by default: with no flags, all of it runs on ReXGlue (the launch line under Running it switches both to Any360).
-- With both on, 13 video calls of the 317 imports: `any360::sys` has them, but no binding include binds them yet, so the reference runtime still answers: VdEnableDisableClockGating, VdGetCurrentDisplayGamma, VdGetCurrentDisplayInformation, VdIsHSIOTrainingSucceeded, VdPersistDisplay, VdQuerySystemCommandBuffer, VdQueryVideoFlags, VdQueryVideoMode, VdRetrainEDRAM, VdRetrainEDRAMWorker, VdSetDisplayMode, VdSetSystemCommandBuffer, XGetVideoMode.
+- 13 video calls of the 317 imports: `any360::sys` has them, but no binding include binds them yet, so the reference runtime still answers: VdEnableDisableClockGating, VdGetCurrentDisplayGamma, VdGetCurrentDisplayInformation, VdIsHSIOTrainingSucceeded, VdPersistDisplay, VdQuerySystemCommandBuffer, VdQueryVideoFlags, VdQueryVideoMode, VdRetrainEDRAM, VdRetrainEDRAMWorker, VdSetDisplayMode, VdSetSystemCommandBuffer, XGetVideoMode.
 - The runtime's base: the recompiled code's context and memory, startup, logging and settings.
+- Everything, when launched with `--any360_gpu=false --any360_sys_groups=none`.
 
-<!-- title_readme:running begin f85e184f -->
+<!-- title_readme:running begin 3348666f -->
 ## Running it
 
-Any360 is optional here: without it the build is upstream's. Build with an Any360 checkout, then launch with both bindings:
+Build with an Any360 checkout: the game then runs on Any360 by default, its system calls on `any360::sys` and its graphics on `any360::gfx` (`--any360_gpu=false --any360_sys_groups=none` runs ReXGlue's runtime instead; without an Any360 checkout the build is upstream's):
 
 ```
 cmake --preset win-amd64-relwithdebinfo -DSIMPSONS_ANY360_DIR=<an Any360 checkout>
-simpsons.exe --any360_gpu=true --any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio
+simpsons.exe
 ```
 
-The whole game plays this way: levels, saves, sound, gamepad, split-screen co-op. The library functions run on `any360::xdk` by default in such a build (`--any360_xdk_natives=false` runs the game's own; `--any360_xdk_verify=true` runs both on every call and compares them).
+The whole game plays on Any360: levels, saves, sound, gamepad, split-screen co-op. The library functions run on `any360::xdk` by default in such a build (`--any360_xdk_natives=false` runs the game's own; `--any360_xdk_verify=true` runs both on every call and compares them).
 
 `--any360_fps_overlay=true` draws Any360's frame counter over the top-left corner of the picture (frames per second, frame time and the slowest of the last half second, median and 10% / 1% lows of the last 512 frames, GPU time a frame): the same for every game on `any360::gfx`, off by default and free when off. The Any360Launcher's Video options switch it on. In game, Any360's keys: F2 shows or hides it, F5 saves a screenshot, F6 profiles every thread, F8 records a GPU capture (docs/GFX.md in Any360).
 
