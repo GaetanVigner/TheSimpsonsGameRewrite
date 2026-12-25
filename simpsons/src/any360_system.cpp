@@ -1,5 +1,5 @@
-// Test branch any360-sys-test: every system call through any360::sys (github.com/GaetanVigner/Any360), each group
-// behind the any360_sys_groups setting (empty: the runtime answers them all). The settings, the mounts a console
+// Every system call through any360::sys (github.com/GaetanVigner/Any360), each group behind the any360_sys_groups
+// setting (empty: all eight, the title's default; none: the runtime answers them all). The settings, the mounts a console
 // title expects and the audio hardware are Any360's (any360/host/settings.h); this file only defines the overrides,
 // which must live in the executable.
 #include "any360/host/settings.h"

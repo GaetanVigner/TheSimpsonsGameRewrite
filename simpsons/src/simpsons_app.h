@@ -51,7 +51,9 @@ class SimpsonsApp : public rex::ReXApp {
     InitFreecam(window());
 #ifdef SIMPSONS_ANY360
     simpsons::StartAny360GraphicsIfAsked();
-    // The system calls on any360::sys, the groups any360_sys_groups names (before the title's first instruction).
+    // The system calls on any360::sys, every group unless any360_sys_groups names others or none (before the
+    // title's first instruction).
+    any360::host::rexglue::SetDefaultSystemGroups("all");
     any360::host::rexglue::StartSystemFromSettings(game_data_root(), user_data_root());
 #endif
   }
