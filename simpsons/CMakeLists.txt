@@ -55,7 +55,9 @@ if(SIMPSONS_ANY360_DIR)
     # The in-tree SDK is a set of targets, not an install: its runtime brings the headers and their dependencies
     # (fmt, spdlog) and the import library the binding calls into.
     target_link_libraries(any360_sys_ppc PUBLIC rex::runtime)
-    target_sources(simpsons PRIVATE src/any360_graphics.cpp src/any360_system.cpp)
+    target_sources(simpsons PRIVATE src/any360_graphics.cpp src/any360_system.cpp src/glyph_adapter.cpp)
+    # The pad prompts on Any360's glyph sets (src/glyph_adapter.cpp): the sets copied beside the executable.
+    any360_copy_glyphs(simpsons)
     target_compile_definitions(simpsons PRIVATE SIMPSONS_ANY360=1)
     target_link_libraries(simpsons PRIVATE any360_host_rexglue)
     # The C runtime functions Any360 has natives for, found in the generated code by their instructions (Any360's
