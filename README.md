@@ -64,12 +64,12 @@ Frame rate uncapped, the same route every launch (tools/any360-route.txt: menus,
 
 | | Where it stands |
 |---|---|
-| **System calls** | 317 of 317 on `any360::sys` (opt-in) |
-| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 285 Xbox 360 GPU features (opt-in) |
+| **System calls** | 0 of 317 on `any360::sys`, 300 more opt-in (behind a flag, ReXGlue answers them by default), 13 more in Any360 but not bound yet (ReXGlue answers them), 4 stubs |
+| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features (opt-in: ReXGlue's GPU by default) |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
-| **Game code** | 23 of 58,125 functions rewritten in C++ (0.04%) |
+| **Game code** | 22 of 57,965 functions rewritten in C++ (0.04%) |
 
-Updated 2026-12-14, built and tested with Any360 0.1.808 (846d19f5). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
+Updated 2026-12-25, built and tested with Any360 0.1.1391 (20f18942). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
 <!-- title_readme:stages begin 79e07e32 -->
@@ -115,8 +115,8 @@ How Any360 is designed and how far it is: [the project page](https://github.com/
 <!-- title_readme:built-on end -->
 ## What still runs on ReXGlue
 
-- With no flags, all of it: `any360::sys` and `any360::gfx` are opt-in (the launch line under Running it).
-- With both bindings on, 13 video calls of the 317 imports: `any360::sys` has them, but no binding include binds them yet, so the reference runtime still answers: VdEnableDisableClockGating, VdGetCurrentDisplayGamma, VdGetCurrentDisplayInformation, VdIsHSIOTrainingSucceeded, VdPersistDisplay, VdQuerySystemCommandBuffer, VdQueryVideoFlags, VdQueryVideoMode, VdRetrainEDRAM, VdRetrainEDRAMWorker, VdSetDisplayMode, VdSetSystemCommandBuffer, XGetVideoMode.
+- Any360 system groups / GPU are opt-in by flag; ReXGlue by default: with no flags, all of it runs on ReXGlue (the launch line under Running it switches both to Any360).
+- With both on, 13 video calls of the 317 imports: `any360::sys` has them, but no binding include binds them yet, so the reference runtime still answers: VdEnableDisableClockGating, VdGetCurrentDisplayGamma, VdGetCurrentDisplayInformation, VdIsHSIOTrainingSucceeded, VdPersistDisplay, VdQuerySystemCommandBuffer, VdQueryVideoFlags, VdQueryVideoMode, VdRetrainEDRAM, VdRetrainEDRAMWorker, VdSetDisplayMode, VdSetSystemCommandBuffer, XGetVideoMode.
 - The runtime's base: the recompiled code's context and memory, startup, logging and settings.
 
 <!-- title_readme:running begin f85e184f -->
