@@ -105,13 +105,14 @@ SIMPSONS_BIND_READY(82CADFC8, CrtWcsncpy)
 SIMPSONS_BIND_READY_WITH(8245E8C8, D3dDirtyWords, simpsons_d3d::kLayout.command_cursor)
 
 // The command buffer's small writers (Any360's any360/xdk/d3d_buffer.h): RingAlloc, BeginVizQuery, EndVizQuery,
-// GpuBeginShaderConstantF4. EndVertices (its tail call sub_824605C0) only in the self-test: not bound.
+// GpuBeginShaderConstantF4, EndVertices (its tail call sub_824605C0).
 extern "C" void sub_824605C0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_8244CEA0(PPCContext& __restrict ctx, uint8_t* base);
 SIMPSONS_BIND_READY(82457F50, D3dState<::any360::host::rexglue::xdk::d3d_state::Reserve>)
 SIMPSONS_BIND_READY(8244EEA8, D3dState<::any360::host::rexglue::xdk::d3d_state::BeginVizQuery>)
 SIMPSONS_BIND_READY(8244EF78, D3dState<::any360::host::rexglue::xdk::d3d_state::EndVizQuery>)
 SIMPSONS_BIND_READY(82444BD8, D3dState<::any360::host::rexglue::xdk::d3d_state::GpuBeginShaderConstantF4>)
+SIMPSONS_BIND_READY_WITH(8244C8F0, D3dEndVertices, &sub_824605C0)
 
 // The render state setters, through the device fields of this title's layout (d3d_layout.h): the blend words,
 // mode_control, color_control, depth_control, depth_word, reset_index, wrapping, clip_control, vte_control,
@@ -275,7 +276,8 @@ ANY360_D3D_CASE(segment_end, "Segment end (PM4)", __imp__sub_82457210, state::Se
 ANY360_D3D_CASE(segment_end_records, "Segment end (records)", __imp__sub_82457210, state::SegmentEndCase<true>);
 ANY360_D3D_CASE(reserve, "RingAlloc", __imp__sub_82457F50,
                 State<::any360::host::rexglue::xdk::d3d_state::Reserve, ::any360::host::rexglue::d3d::state::ReserveInputs>);
-ANY360_D3D_CASE(end_vertices, "EndVertices", __imp__sub_8244CEA0, EndVertices<&sub_824605C0>);
+ANY360_D3D_CASE(end_vertices, "EndVertices (8244C8F0)", __imp__sub_8244C8F0, EndVertices<&sub_824605C0>);
+ANY360_D3D_CASE(end_indexed_vertices, "EndIndexedVertices (8244CEA0)", __imp__sub_8244CEA0, EndVertices<&sub_824605C0>);
 ANY360_D3D_CASE(begin_viz_query, "BeginVizQuery", __imp__sub_8244EEA8,
                 State<::any360::host::rexglue::xdk::d3d_state::BeginVizQuery, ::any360::host::rexglue::d3d::state::VizQueryInputs<false>>);
 ANY360_D3D_CASE(end_viz_query, "EndVizQuery", __imp__sub_8244EF78,
