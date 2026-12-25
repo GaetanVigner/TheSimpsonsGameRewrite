@@ -380,7 +380,7 @@ address,module,kind,instructions,state,handler,file
 82233830,code 822xxxxx,game,38,recompiled,,
 822338C8,code 822xxxxx,game,126,recompiled,,
 82233AC0,code 822xxxxx,game,15,recompiled,,
-82233B00,code 822xxxxx,game,9,recompiled,,
+82233B00,library functions among the game code,library,9,library,,
 82233B28,code 822xxxxx,game,18,recompiled,,
 82233B70,code 822xxxxx,game,2,recompiled,,
 82233B78,code 822xxxxx,game,46,recompiled,,
@@ -14541,7 +14541,7 @@ address,module,kind,instructions,state,handler,file
 82389610,code 823xxxxx,game,34,recompiled,,
 82389698,code 823xxxxx,game,2,recompiled,,
 823896A0,code 823xxxxx,game,1,recompiled,,
-823896A8,code 823xxxxx,game,11,recompiled,,
+823896A8,library functions among the game code,library,11,library,,
 823896D8,code 823xxxxx,game,2,recompiled,,
 823896E0,code 823xxxxx,game,5,recompiled,,
 823896F8,code 823xxxxx,game,1,recompiled,,
@@ -32766,7 +32766,7 @@ address,module,kind,instructions,state,handler,file
 826BE728,code 826xxxxx,game,2,recompiled,,
 826BE730,code 826xxxxx,game,2,recompiled,,
 826BE738,code 826xxxxx,game,2,recompiled,,
-826BE740,code 826xxxxx,game,5,recompiled,,
+826BE740,library functions among the game code,library,5,library,,
 826BE758,code 826xxxxx,game,15,recompiled,,
 826BE798,code 826xxxxx,game,3,recompiled,,
 826BE7A8,code 826xxxxx,game,18,recompiled,,
@@ -37787,7 +37787,7 @@ address,module,kind,instructions,state,handler,file
 827417C0,code 827xxxxx,game,51,recompiled,,
 82741890,code 827xxxxx,game,5,recompiled,,
 827418A8,code 827xxxxx,game,5,recompiled,,
-827418C0,code 827xxxxx,game,5,recompiled,,
+827418C0,library functions among the game code,library,5,library,,
 827418D8,code 827xxxxx,game,6,recompiled,,
 827418F0,code 827xxxxx,game,6,recompiled,,
 82741908,code 827xxxxx,game,18,recompiled,,
@@ -80269,8 +80269,8 @@ address,module,kind,instructions,state,handler,file
 82CADEF4,code 82Cxxxxx,game,19,recompiled,,
 82CADF40,code 82Cxxxxx,game,13,recompiled,,
 82CADF78,code 82Cxxxxx,game,2,recompiled,,
-82CADF80,code 82Cxxxxx,game,17,native,CrtWcscmp,crt_native.cpp
-82CADFC8,code 82Cxxxxx,game,23,native,CrtWcsncpy,xdk_ready_natives.cpp
+82CADF80,library functions among the game code,library,17,native,CrtWcscmp,crt_native.cpp
+82CADFC8,library functions among the game code,library,23,native,CrtWcsncpy,xdk_ready_natives.cpp
 82CAE028,code 82Cxxxxx,game,49,recompiled,,
 82CAE0F0,code 82Cxxxxx,game,95,recompiled,,
 82CAE270,code 82Cxxxxx,game,8,recompiled,,

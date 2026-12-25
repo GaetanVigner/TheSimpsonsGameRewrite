@@ -113,6 +113,7 @@ SDK code linked into the executable is not decompiled: Any360 provides the same 
 | XDK Xbox Live and voice (XOnline, XHV) | 756 | 30,487 | 0 | 0 | 756 |
 | XAPI (Win32 layer over the kernel and XAM) | 357 | 16,293 | 3 | 0 | 354 |
 | kernel import thunks | 96 | 220 | 0 | 0 | 96 |
+| library functions among the game code | 6 | 70 | 2 | 0 | 4 |
 
 Third-party middleware the game links (physics, AI, scripting, video and the like) is neither the game's own code nor something Any360 provides. It is not rewritten function by function: it stays recompiled, or is replaced by the vendor's library for the target platform (or an open implementation) once the game's code around it is portable.
 
@@ -123,17 +124,17 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 
 ## 5. Game code as portable C++
 
-57,943 of 57,965 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
+57,939 of 57,959 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
 
 | Module | Functions left | Instructions left | Rewritten | Verified |
 |---|---|---|---|---|
-| code 822xxxxx | 10,170 | 208,106 | 0 | 0 |
+| code 822xxxxx | 10,169 | 208,097 | 0 | 0 |
 | code 829xxxxx | 9,606 | 319,997 | 4 | 0 |
-| code 827xxxxx | 8,998 | 269,968 | 5 | 0 |
-| code 823xxxxx | 8,300 | 263,252 | 2 | 0 |
+| code 827xxxxx | 8,997 | 269,963 | 5 | 0 |
+| code 823xxxxx | 8,299 | 263,241 | 2 | 0 |
 | code 828xxxxx | 8,142 | 256,017 | 1 | 0 |
-| code 826xxxxx | 4,745 | 120,596 | 8 | 0 |
-| code 82Cxxxxx | 3,592 | 89,880 | 2 | 0 |
+| code 826xxxxx | 4,744 | 120,591 | 8 | 0 |
+| code 82Cxxxxx | 3,592 | 89,880 | 0 | 0 |
 | code 82Axxxxx | 2,705 | 106,094 | 0 | 0 |
 | code 824xxxxx | 945 | 51,037 | 0 | 0 |
 | code 82Bxxxxx | 740 | 51,076 | 0 | 0 |

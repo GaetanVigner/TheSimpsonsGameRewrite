@@ -11,8 +11,8 @@ Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | System calls on `any360::sys` | 0 | 317 | 0% | all eight groups, opt-in on `main` (built with `SIMPSONS_ANY360_DIR`): `--any360_sys_groups=stateless,files,objects,threads,memory,xam,input,audio`; levels, saves, sound and gamepad checked in game |
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | opt-in on `main` (built with `SIMPSONS_ANY360_DIR`): `--any360_gpu=true`; 60 FPS in gameplay and 30 on menus and loading screens (the game's own pacing), as with the runtime's GPU |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 22 | 57,965 | 0.04% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 119 | 16,237 | 0.7% | replaced as units, not decompiled |
+| Game functions rewritten in C++ | 20 | 57,959 | 0.03% | 0 more verified against the original in the sandbox |
+| Library functions (SDK, middleware) replaced | 121 | 16,243 | 0.7% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 7,672 | - | kept recompiled or relinked from the vendor's library, not rewritten |
 | Instructions of rewritten functions | 6,764 | 2,938,307 | 0.2% | PowerPC instructions of the original |
 
@@ -382,13 +382,13 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | XDK D3DX and XGraphics (shader compiler) | library | 10,871 | 676,089 | 2 | 0 | 10,869 | 0.02% |
 | code 829xxxxx | game | 9,610 | 320,385 | 4 | 0 | 9,606 | 0.04% |
 | Havok Physics | middleware | 6,789 | 281,117 | 1 | 0 | 6,788 | 0.01% |
-| code 827xxxxx | game | 9,003 | 270,114 | 5 | 0 | 8,998 | 0.06% |
-| code 823xxxxx | game | 8,302 | 263,273 | 2 | 0 | 8,300 | 0.02% |
+| code 827xxxxx | game | 9,002 | 270,109 | 5 | 0 | 8,997 | 0.06% |
+| code 823xxxxx | game | 8,301 | 263,262 | 2 | 0 | 8,299 | 0.02% |
 | code 828xxxxx | game | 8,143 | 256,060 | 1 | 0 | 8,142 | 0.01% |
-| code 822xxxxx | game | 10,170 | 208,106 | 0 | 0 | 10,170 | 0% |
-| code 826xxxxx | game | 4,753 | 121,328 | 8 | 0 | 4,745 | 0.2% |
+| code 822xxxxx | game | 10,169 | 208,097 | 0 | 0 | 10,169 | 0% |
+| code 826xxxxx | game | 4,752 | 121,323 | 8 | 0 | 4,744 | 0.2% |
 | code 82Axxxxx | game | 2,705 | 106,094 | 0 | 0 | 2,705 | 0% |
-| code 82Cxxxxx | game | 3,594 | 89,920 | 2 | 0 | 3,592 | 0.06% |
+| code 82Cxxxxx | game | 3,592 | 89,880 | 0 | 0 | 3,592 | 0% |
 | C runtime (CRT) | library | 1,091 | 54,874 | 24 | 0 | 1,067 | 2.2% |
 | XDK audio (XAudio, XMA) | library | 1,430 | 54,273 | 7 | 0 | 1,423 | 0.5% |
 | XDK D3D runtime | library | 1,636 | 53,387 | 83 | 0 | 1,553 | 5.1% |
@@ -398,6 +398,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | XDK Xbox Live and voice (XOnline, XHV) | library | 756 | 30,487 | 0 | 0 | 756 | 0% |
 | XAPI (Win32 layer over the kernel and XAM) | library | 357 | 16,293 | 3 | 0 | 354 | 0.8% |
 | kernel import thunks | library | 96 | 220 | 0 | 0 | 96 | 0% |
+| library functions among the game code | library | 6 | 70 | 2 | 0 | 4 | 33% |
 
 <details><summary>The 142 rewritten functions</summary>
 
@@ -543,8 +544,8 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `82C6E9A8` | XDK audio (XAudio, XMA) | 25 | `XAudioFill` | xdk_ready_natives.cpp |
 | `82C6EA10` | XDK audio (XAudio, XMA) | 25 | `XAudioFill` | xdk_ready_natives.cpp |
 | `82C6EA78` | XDK audio (XAudio, XMA) | 25 | `XAudioFill` | xdk_ready_natives.cpp |
-| `82CADF80` | code 82Cxxxxx | 17 | `CrtWcscmp` | crt_native.cpp |
-| `82CADFC8` | code 82Cxxxxx | 23 | `CrtWcsncpy` | xdk_ready_natives.cpp |
+| `82CADF80` | library functions among the game code | 17 | `CrtWcscmp` | crt_native.cpp |
+| `82CADFC8` | library functions among the game code | 23 | `CrtWcsncpy` | xdk_ready_natives.cpp |
 
 </details>
 
