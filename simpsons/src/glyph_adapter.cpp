@@ -139,10 +139,16 @@ std::vector<any360::gfx::GlyphPage> ReadButtonFont(const uint8_t* base) {
 }
 
 std::mutex g_mutex;
+uint64_t g_published = ~0ull;
 
+// The cells set again only when the button font's page or its cells changed.
 void Publish(const uint8_t* base) {
   std::lock_guard lock(g_mutex);
-  any360::host::rexglue::SetGlyphPages(ReadButtonFont(base));
+  std::vector<any360::gfx::GlyphPage> pages = ReadButtonFont(base);
+  const uint64_t key = pages.empty() ? 0 : uint64_t(pages[0].base) << 32 | uint32_t(pages[0].cells.size());
+  if (key == g_published) return;
+  g_published = key;
+  any360::host::rexglue::SetGlyphPages(std::move(pages));
 }
 
 }  // namespace
