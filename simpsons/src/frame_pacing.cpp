@@ -45,9 +45,14 @@
 #include <rex/platform.h>
 #include <rex/ppc.h>
 
+#ifdef SIMPSONS_ANY360
+#include "any360/host/settings.h"
+#endif
+
 REXCVAR_DEFINE_INT32(frame_rate, 60, "GPU",
                      "Frame rate while a level runs (0 = unlimited). 60 and whole fractions of it "
-                     "use the game's own vblank timing; other rates measure frames precisely")
+                     "use the game's own vblank timing; other rates measure frames precisely. With Any360, "
+                     "the title's rate for any360_frame_rate, which goes over it")
     .range(0, 1000);
 
 REXCVAR_DEFINE_INT32(menu_frame_rate, 30, "GPU",
@@ -160,9 +165,16 @@ constexpr double kMenuLogicHz = 59.94 / 2.0;
 
 // The frame rate in effect now: the menu rate in the front end, unless menus
 // follow the gameplay rate.
+int32_t GameplayFrameRate() {
+#ifdef SIMPSONS_ANY360
+  if (any360::host::rexglue::FrameRateDeclared()) return any360::host::rexglue::FrameRate();
+#endif
+  return REXCVAR_GET(frame_rate);
+}
+
 int32_t ActiveFrameRate() {
   int32_t menu_rate = REXCVAR_GET(menu_frame_rate);
-  return g_in_menu && menu_rate > 0 ? menu_rate : REXCVAR_GET(frame_rate);
+  return g_in_menu && menu_rate > 0 ? menu_rate : GameplayFrameRate();
 }
 
 // Rates the game's whole-vblank timing reaches by itself: 60 and its whole
@@ -191,6 +203,14 @@ using simpsons::LoadGuestU32;
 using simpsons::StoreGuestU32;
 
 }  // namespace
+
+// The gameplay rate declared to Any360 (any360_frame_rate), frame_rate the title's own: the game keeps its speed at any
+// rate (its logic on real time, physics evened out by physics_step.cpp).
+void DeclareFrameRate() {
+#ifdef SIMPSONS_ANY360
+  any360::host::rexglue::SetDefaultFrameRate(REXCVAR_GET(frame_rate));
+#endif
+}
 
 bool FractionalVblanks() {
   return !WholeVblankRate(ActiveFrameRate());

@@ -32,6 +32,9 @@ void ApplyEyeShadingOptions(rex::memory::Memory* memory);
 // physics_step.cpp: sets the Havok step threshold in the loaded image.
 void ApplyPhysicsStepOptions(rex::memory::Memory* memory);
 
+// frame_pacing.cpp: the gameplay frame rate declared to Any360 (any360_frame_rate over frame_rate).
+void DeclareFrameRate();
+
 class SimpsonsApp : public rex::ReXApp {
  public:
   using rex::ReXApp::ReXApp;
@@ -54,6 +57,7 @@ class SimpsonsApp : public rex::ReXApp {
     // The system calls on any360::sys, every group unless any360_sys_groups names others or none (before the
     // title's first instruction).
     any360::host::rexglue::SetDefaultSystemGroups("all");
+    DeclareFrameRate();
     any360::host::rexglue::StartSystemFromSettings(game_data_root(), user_data_root());
 #endif
   }
