@@ -1,7 +1,7 @@
 {
  "title": "The Simpsons Game",
- "date": "2026-12-25",
- "any360": "0.1.1391 (20f18942)",
+ "date": "2026-12-26",
+ "any360": "0.1.1512 (9d039339)",
  "system_calls": {
   "total": 317,
   "any360": 300,
@@ -19,9 +19,9 @@
  },
  "functions": {
   "total": 81874,
-  "native": 142,
+  "native": 145,
   "verified": 0,
-  "library": 16122,
+  "library": 16119,
   "middleware": 7671,
   "recompiled": 57939
  },
@@ -36,9 +36,9 @@
  },
  "instructions": {
   "total": 2938307,
-  "native": 6764,
+  "native": 7010,
   "verified": 0,
-  "library": 880319,
+  "library": 880073,
   "middleware": 315231,
   "recompiled": 1735993
  }
