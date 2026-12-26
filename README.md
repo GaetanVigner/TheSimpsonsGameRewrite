@@ -69,10 +69,10 @@ Frame rate uncapped, the same route every launch (tools/any360-route.txt: menus,
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
 | **Game code** | 20 of 57,959 functions rewritten in C++ (0.03%) |
 
-Updated 2026-12-25, built and tested with Any360 0.1.1391 (20f18942). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
+Updated 2026-12-26, built and tested with Any360 0.1.1512 (9d039339). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
-<!-- title_readme:stages begin 51d2da1d -->
+<!-- title_readme:stages begin e5462cad -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
 | Step | What runs under the game | State here |
@@ -80,7 +80,7 @@ The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](ht
 | Recompiled | ReXGlue's runtime: emulated kernel, emulated GPU | the whole game plays, as upstream's port does |
 | System calls | `any360::sys`, native implementations of the Xbox 360 system calls | all eight groups, by default in a build with `SIMPSONS_ANY360_DIR` (`--any360_sys_groups=none` for ReXGlue's kernel); levels, saves, sound and gamepad checked in game |
 | Graphics | `any360::gfx`, a Vulkan renderer fed by the game's own draw commands | by default in a build with `SIMPSONS_ANY360_DIR` (`--any360_gpu=false` for ReXGlue's GPU); 60 FPS in gameplay and 30 on menus and loading screens (the game's own pacing), as with the runtime's GPU |
-| Library functions | `any360::xdk`, host versions of the XDK functions linked into the game | 86 functions bound in the port and on by default (`--simpsons_ready_natives=false` runs the game's own): the D3D runtime's render state, sampler and shader setters, viewport and scissor, command buffer writers and DrawVerticesUP, the C runtime's string and math functions, XAudio's mix; each proven in this game, by its own D3D self-test case (84 cases, 0 different) or the in-game verify (87 M calls compared, 0 different), on Any360 0.1.1391. The natives no run has called yet stay behind `--simpsons_unproven_natives=true` |
+| Library functions | `any360::xdk`, host versions of the XDK functions linked into the game | 89 functions bound in the port and on by default (`--simpsons_ready_natives=false` runs the game's own): the D3D runtime's render state, sampler and shader setters, viewport and scissor, command buffer writers, DrawVerticesUP, the resource and vertex buffer locks and LinkShaders, the C runtime's string and math functions, XAudio's mix; each proven in this game, by its own D3D self-test case (85 cases, 0 different), the in-game verify (73 M calls compared, 0 different) or, for the two locks, Any360's check against the game's own code (256 calls each, 0 different), on Any360 0.1.1512 (the locks' check on 0.1.1476). The natives no run has called yet stay behind `--simpsons_unproven_natives=true` |
 | Game code | C++ rewritten function by function, checked against the recompiled original | the first functions replaced by host code (the count is in the table above) |
 
 Every system call, module and function, and what is missing in order: [docs/progress/PROGRESS.md](docs/progress/PROGRESS.md), [docs/progress/ROADMAP.md](docs/progress/ROADMAP.md).

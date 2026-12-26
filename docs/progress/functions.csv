@@ -20077,7 +20077,7 @@ address,module,kind,instructions,state,handler,file
 82440E40,XDK D3D runtime,library,49,library,,
 82440F08,XDK D3D runtime,library,81,library,,
 82441050,XDK D3D runtime,library,120,library,,
-82441238,XDK D3D runtime,library,142,library,,
+82441238,XDK D3D runtime,library,142,native,ResourceLockOrOriginal,xdk_ready_natives.cpp
 82441470,XDK D3D runtime,library,64,library,,
 82441578,XDK D3D runtime,library,22,library,,
 824415D0,XDK D3D runtime,library,48,library,,
@@ -20085,7 +20085,7 @@ address,module,kind,instructions,state,handler,file
 82441708,XDK D3D runtime,library,32,native,ResourceReleaseOrOriginal,xdk_ready_natives.cpp
 82441788,XDK D3D runtime,library,20,library,,
 824417D8,XDK D3D runtime,library,50,library,,
-824418A0,XDK D3D runtime,library,20,library,,
+824418A0,XDK D3D runtime,library,20,native,VertexBufferLockOrOriginal,xdk_ready_natives.cpp
 824418F0,XDK D3D runtime,library,43,library,,
 824419A0,XDK D3D runtime,library,4,library,,
 824419B0,XDK D3D runtime,library,17,library,,
@@ -20978,7 +20978,7 @@ address,module,kind,instructions,state,handler,file
 8245EDC8,XDK D3D runtime,library,388,library,,
 8245F3D8,XDK D3D runtime,library,51,library,,
 8245F4A8,XDK D3D runtime,library,46,library,,
-8245F560,XDK D3D runtime,library,84,library,,
+8245F560,XDK D3D runtime,library,84,native,LinkShadersWith,xdk_ready_natives.cpp
 8245F6B0,XDK D3D runtime,library,87,library,,
 8245F810,XDK D3D runtime,library,44,library,,
 8245F8C0,XDK D3D runtime,library,80,library,,

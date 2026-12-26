@@ -1,6 +1,6 @@
 # The Simpsons Game: roadmap
 
-Generated on 2026-12-25 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
+Generated on 2026-12-26 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
 
 ## 1. System calls on any360::sys
 
@@ -58,7 +58,7 @@ SDK code linked into the executable is not decompiled: Any360 provides the same 
 | XDK D3DX and XGraphics (shader compiler) | 10,871 | 676,089 | 2 | 0 | 10,869 |
 | C runtime (CRT) | 1,091 | 54,874 | 24 | 0 | 1,067 |
 | XDK audio (XAudio, XMA) | 1,430 | 54,273 | 7 | 0 | 1,423 |
-| XDK D3D runtime | 1,636 | 53,387 | 83 | 0 | 1,553 |
+| XDK D3D runtime | 1,636 | 53,387 | 86 | 0 | 1,550 |
 | XDK Xbox Live and voice (XOnline, XHV) | 756 | 30,487 | 0 | 0 | 756 |
 | XAPI (Win32 layer over the kernel and XAM) | 357 | 16,293 | 3 | 0 | 354 |
 | kernel import thunks | 96 | 220 | 0 | 0 | 96 |

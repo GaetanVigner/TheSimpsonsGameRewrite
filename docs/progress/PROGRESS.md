@@ -1,6 +1,6 @@
 # The Simpsons Game: rewrite progress
 
-Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.1391 (20f18942). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
+Generated on 2026-12-26 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.1512 (9d039339). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
 
 ![Progress](progress.svg)
 
@@ -12,9 +12,9 @@ Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | by default in a build with `SIMPSONS_ANY360_DIR` (`--any360_gpu=false` for ReXGlue's GPU); 60 FPS in gameplay and 30 on menus and loading screens (the game's own pacing), as with the runtime's GPU |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
 | Game functions rewritten in C++ | 20 | 57,959 | 0.03% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 121 | 16,243 | 0.7% | replaced as units, not decompiled |
+| Library functions (SDK, middleware) replaced | 124 | 16,243 | 0.8% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 7,672 | - | kept recompiled or relinked from the vendor's library, not rewritten |
-| Instructions of rewritten functions | 6,764 | 2,938,307 | 0.2% | PowerPC instructions of the original |
+| Instructions of rewritten functions | 7,010 | 2,938,307 | 0.2% | PowerPC instructions of the original |
 
 ## System calls
 
@@ -391,7 +391,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | code 82Cxxxxx | game | 3,592 | 89,880 | 0 | 0 | 3,592 | 0% |
 | C runtime (CRT) | library | 1,091 | 54,874 | 24 | 0 | 1,067 | 2.2% |
 | XDK audio (XAudio, XMA) | library | 1,430 | 54,273 | 7 | 0 | 1,423 | 0.5% |
-| XDK D3D runtime | library | 1,636 | 53,387 | 83 | 0 | 1,553 | 5.1% |
+| XDK D3D runtime | library | 1,636 | 53,387 | 86 | 0 | 1,550 | 5.3% |
 | code 82Bxxxxx | game | 740 | 51,076 | 0 | 0 | 740 | 0% |
 | code 824xxxxx | game | 945 | 51,037 | 0 | 0 | 945 | 0% |
 | Lua | middleware | 883 | 34,174 | 0 | 0 | 883 | 0% |
@@ -400,7 +400,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | kernel import thunks | library | 96 | 220 | 0 | 0 | 96 | 0% |
 | library functions among the game code | library | 6 | 70 | 2 | 0 | 4 | 33% |
 
-<details><summary>The 142 rewritten functions</summary>
+<details><summary>The 145 rewritten functions</summary>
 
 | Address | Module | Instructions | Handler | File |
 |---|---|---|---|---|
@@ -470,8 +470,10 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `8243E2A8` | XDK D3D runtime | 38 | `D3dState` | xdk_ready_natives.cpp |
 | `8243E520` | XDK D3D runtime | 72 | `D3dState` | xdk_ready_natives.cpp |
 | `82440AF0` | XDK D3D runtime | 35 | `D3dState` | xdk_ready_natives.cpp |
+| `82441238` | XDK D3D runtime | 142 | `ResourceLockOrOriginal` | xdk_ready_natives.cpp |
 | `82441690` | XDK D3D runtime | 29 | `ResourceAddRefOrOriginal` | xdk_ready_natives.cpp |
 | `82441708` | XDK D3D runtime | 32 | `ResourceReleaseOrOriginal` | xdk_ready_natives.cpp |
+| `824418A0` | XDK D3D runtime | 20 | `VertexBufferLockOrOriginal` | xdk_ready_natives.cpp |
 | `824429B8` | XDK D3D runtime | 33 | `D3dBufferAppend` | xdk_ready_natives.cpp |
 | `82444BD8` | XDK D3D runtime | 75 | `D3dState` | xdk_ready_natives.cpp |
 | `82444F20` | XDK D3D runtime | 23 | `D3dState` | xdk_ready_natives.cpp |
@@ -489,6 +491,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `82453EB0` | XDK D3D runtime | 99 | `-` | frame_pacing.cpp |
 | `82457F50` | XDK D3D runtime | 26 | `D3dState` | xdk_ready_natives.cpp |
 | `8245E8C8` | XDK D3D runtime | 48 | `D3dDirtyWords` | xdk_ready_natives.cpp |
+| `8245F560` | XDK D3D runtime | 84 | `LinkShadersWith` | xdk_ready_natives.cpp |
 | `82466608` | XDK D3D runtime | 18 | `D3dState` | xdk_ready_natives.cpp |
 | `8268FAA8` | code 826xxxxx | 16 | `-` | physics_step.cpp |
 | `82690D60` | code 826xxxxx | 142 | `-` | game_clock.cpp |
