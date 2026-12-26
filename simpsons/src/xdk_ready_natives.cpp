@@ -57,6 +57,9 @@ void SetUpNatives() {
     rt.device_slot = 0x82000710u;
     rt.block_on_fence = &sub_824574B8;
     rt.make_room = &sub_82457CC8;
+    // D3D_PatchVertexFetches' swizzle table (8 half-words) and fetch format sizes (64 bytes), read by sub_8245EDC8.
+    rt.fetch_swizzles = 0x8206B038u;
+    rt.fetch_sizes = 0x8206B048u;
     return true;
   }();
   (void)done;
@@ -245,6 +248,16 @@ SIMPSONS_BIND_READY_D3D_DRAW(82441708, ResourceReleaseOrOriginal)
 SIMPSONS_BIND_READY_D3D_DRAW(82441238, ResourceLockOrOriginal)
 SIMPSONS_BIND_READY_D3D_DRAW(824418A0, VertexBufferLockOrOriginal)
 SIMPSONS_BIND_READY_D3D_DRAW(8245F560, LinkShadersWith<4, 8, 20, 9>)
+
+// D3D_PatchVertexFetches (r3 the vertex shader, r4 the destination, r5 the patch set, r6 the device's state bytes, r7
+// which copy): d3d_draw.h PatchVertexFetches, its own code when it declines.
+extern "C" void __imp__sub_8245EDC8(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_8245EDC8(PPCContext& __restrict ctx, uint8_t* base) {
+  if (!ReadyNativesOn()) return __imp__sub_8245EDC8(ctx, base);
+  const ::any360::xdk::Memory& m = ::any360::host::rexglue::xdk::g_memory;
+  if (m.base == base && ::any360::host::rexglue::d3d_draw::PatchVertexFetches(ctx, m)) return;
+  __imp__sub_8245EDC8(ctx, base);
+}
 
 // XAudio (Any360's tools/xaudio_bindings.py simpsons): the mix (lock 0x82E2D980, XMemSet sub_82B75758 steps by the
 // global 0x82CFE4C4; its ramp sub_82C3DA80 has another form than the native's and runs its own code), the I3DL2
@@ -479,6 +492,7 @@ ANY360_D3D_CASE(state_8244c910, "DrawVerticesUp (8244C910)", __imp__sub_8244C910
 ANY360_D3D_CASE(resource_addref, "Resource AddRef (82441690)", __imp__sub_82441690, state::ResourceRefCountCase<false>);
 ANY360_D3D_CASE(resource_release, "Resource Release (82441708)", __imp__sub_82441708, state::ResourceRefCountCase<true>);
 ANY360_D3D_CASE(link_shaders, "D3D_LinkShaders (8245F560)", __imp__sub_8245F560, state::ShaderLinkWith<4, 8, 20, 9>);
+ANY360_D3D_CASE(fetch_patch, "D3D_PatchVertexFetches (8245EDC8)", __imp__sub_8245EDC8, state::FetchPatch);
 ANY360_D3D_CASE(state_8243bb38, "SetSamplerState LOD flag 1 (8243BB38)", __imp__sub_8243BB38,
                 State<xs::SamplerLodFlag<1>, cs::SamplerStates>);
 ANY360_D3D_CASE(state_8243bcc8, "SetSamplerState LOD flag 0 (8243BCC8)", __imp__sub_8243BCC8,
