@@ -9,8 +9,9 @@
 //
 // A font (sub_82728258 fixes up the FFN in place): +0x00 its name hash, +0x0A its glyph count, +0x24 256 pointers
 // (by a character's high byte) to 256 glyph pointers (by its low byte), +0x424 its texture. A glyph (24 bytes):
-// +0x02 / +0x04 its size, +0x0C / +0x0E its texel x and y in the page, +0x10 / +0x12 its texel width and height
-// (the renderer scales the four by the page's 1/width and 1/height). The texture's raster (+0x00) holds the page's
+// +0x02 / +0x04 its size, +0x0C / +0x0E its top left corner in the page and +0x10 / +0x12 its bottom right corner, in
+// sixteenths of a texel (the renderer, sub_826C00D8, scales the four by 0.0625 at 8206A018, then by the page's 1/width
+// and 1/height, and draws the quad between the two corners, sub_826BE930). The texture's raster (+0x00) holds the page's
 // width and height at +0x0C / +0x10, and the D3D texture header of the page, whose fetch constant (+0x1C) gives its
 // base address (dword 1) and size (dword 2).
 //
@@ -42,7 +43,7 @@ namespace {
 constexpr uint32_t kTextManager = 0x82D08EA8;
 constexpr uint32_t kManagerButtonFont = 32;
 constexpr uint32_t kFontPages = 0x24, kFontTexture = 0x424;
-constexpr uint32_t kGlyphX = 0x0C, kGlyphY = 0x0E, kGlyphWidth = 0x10, kGlyphHeight = 0x12;
+constexpr uint32_t kGlyphLeft = 0x0C, kGlyphTop = 0x0E, kGlyphRight = 0x10, kGlyphBottom = 0x12, kGlyphTexel = 16;
 constexpr uint32_t kRasterWidth = 0x0C, kRasterHeight = 0x10, kRasterExtension = 0x34, kRasterExtensionEnd = 0x80;
 constexpr uint32_t kHeaderFetch = 0x1C;
 
@@ -122,10 +123,14 @@ std::vector<any360::gfx::GlyphPage> ReadButtonFont(const uint8_t* base) {
   for (const ButtonGlyph& b : kButtons) {
     const uint32_t glyph = U32(base, low + b.character * 4u);
     if (!glyph) continue;
-    const uint32_t x = U16(base, glyph + kGlyphX), y = U16(base, glyph + kGlyphY);
-    const uint32_t w = U16(base, glyph + kGlyphWidth), h = U16(base, glyph + kGlyphHeight);
-    if (!w || !h || x + w > width || y + h > height) continue;
-    page.cells.push_back({x, y, w, h, 0, b.control, b.form});
+    const uint32_t x = U16(base, glyph + kGlyphLeft) / kGlyphTexel, y = U16(base, glyph + kGlyphTop) / kGlyphTexel;
+    const uint32_t right = (U16(base, glyph + kGlyphRight) + kGlyphTexel - 1) / kGlyphTexel;
+    const uint32_t bottom = (U16(base, glyph + kGlyphBottom) + kGlyphTexel - 1) / kGlyphTexel;
+    if (right <= x || bottom <= y || right > width || bottom > height) {
+      REXLOG_WARN("Simpsons glyphs: character {} outside the page ({}, {} to {}, {})", b.character, x, y, right, bottom);
+      continue;
+    }
+    page.cells.push_back({x, y, right - x, bottom - y, 0, b.control, b.form});
   }
   REXLOG_INFO("Simpsons glyphs: button font {:08X}, page {:08X} {}x{} (header {:08X}), {} cells", font, page.base,
               width, height, header, page.cells.size());
