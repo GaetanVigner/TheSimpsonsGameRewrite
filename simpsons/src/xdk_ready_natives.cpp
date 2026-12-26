@@ -38,6 +38,8 @@ REXCVAR_DEFINE_BOOL(simpsons_unproven_natives, false, "Any360",
 extern "C" void sub_82439C20(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_8244C450(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82441050(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_824574B8(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_82457CC8(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void sub_82A3CD80(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
@@ -49,7 +51,12 @@ void SetUpNatives() {
     xs::g_scissor_packets = &sub_82439C20;
     xs::g_begin_vertices = &sub_8244C450;
     xs::g_vertex_copy = &sub_82A3CD80;
-    ::any360::host::rexglue::d3d_draw::g_runtime.destroy_resource = &sub_82441050;
+    ::any360::host::rexglue::d3d_draw::Runtime& rt = ::any360::host::rexglue::d3d_draw::g_runtime;
+    rt.destroy_resource = &sub_82441050;
+    // The resource lock's: the device through 0x82000710 (lis -32256, lwz 1808), BlockOnFence and the make-room.
+    rt.device_slot = 0x82000710u;
+    rt.block_on_fence = &sub_824574B8;
+    rt.make_room = &sub_82457CC8;
     return true;
   }();
   (void)done;
@@ -224,17 +231,20 @@ SIMPSONS_BIND_READY(824429B8, D3dBufferAppend)
 SIMPSONS_BIND_READY(82445578, D3dState<xs::SetShader<true>>)
 SIMPSONS_BIND_READY(82466608, D3dState<xs::Field<xf::kBorderColor>>)
 
-// Any360's d3d_draw.h handlers: the resources' reference counts (Release destroys through sub_82441050).
-// LinkShaders 8245F560 (arguments in r4-r7), the window scissor's packets 82439C20 (tests another bit) and the fetch
-// constants 8245EB08 stay unbound.
-#define SIMPSONS_BIND_READY_D3D_DRAW(address, handler)                                                     \
+// Any360's d3d_draw.h handlers: the resources' reference counts (Release destroys through sub_82441050), the resource
+// lock (LockCpu 82441238, D3DVertexBuffer_Lock 824418A0) and LinkShaders (arguments in r4-r7, tools/d3d_link_shaders.py).
+// The window scissor's packets 82439C20 (tests another bit) and the fetch constants 8245EB08 stay unbound.
+#define SIMPSONS_BIND_READY_D3D_DRAW(address, ...)                                                         \
   extern "C" void __imp__sub_##address(PPCContext& __restrict ctx, uint8_t* base);                         \
   extern "C" void sub_##address(PPCContext& __restrict ctx, uint8_t* base) {                               \
     if (!ReadyNativesOn()) return __imp__sub_##address(ctx, base);                                         \
-    ::any360::host::rexglue::d3d_draw::handler(ctx, base, &__imp__sub_##address);                          \
+    ::any360::host::rexglue::d3d_draw::__VA_ARGS__(ctx, base, &__imp__sub_##address);                      \
   }
 SIMPSONS_BIND_READY_D3D_DRAW(82441690, ResourceAddRefOrOriginal)
 SIMPSONS_BIND_READY_D3D_DRAW(82441708, ResourceReleaseOrOriginal)
+SIMPSONS_BIND_READY_D3D_DRAW(82441238, ResourceLockOrOriginal)
+SIMPSONS_BIND_READY_D3D_DRAW(824418A0, VertexBufferLockOrOriginal)
+SIMPSONS_BIND_READY_D3D_DRAW(8245F560, LinkShadersWith<4, 8, 20, 9>)
 
 // XAudio (Any360's tools/xaudio_bindings.py simpsons): the mix (lock 0x82E2D980, XMemSet sub_82B75758 steps by the
 // global 0x82CFE4C4; its ramp sub_82C3DA80 has another form than the native's and runs its own code), the I3DL2
@@ -468,6 +478,7 @@ ANY360_D3D_CASE(state_8244c910, "DrawVerticesUp (8244C910)", __imp__sub_8244C910
 // The resources' reference counts.
 ANY360_D3D_CASE(resource_addref, "Resource AddRef (82441690)", __imp__sub_82441690, state::ResourceRefCountCase<false>);
 ANY360_D3D_CASE(resource_release, "Resource Release (82441708)", __imp__sub_82441708, state::ResourceRefCountCase<true>);
+ANY360_D3D_CASE(link_shaders, "D3D_LinkShaders (8245F560)", __imp__sub_8245F560, state::ShaderLinkWith<4, 8, 20, 9>);
 ANY360_D3D_CASE(state_8243bb38, "SetSamplerState LOD flag 1 (8243BB38)", __imp__sub_8243BB38,
                 State<xs::SamplerLodFlag<1>, cs::SamplerStates>);
 ANY360_D3D_CASE(state_8243bcc8, "SetSamplerState LOD flag 0 (8243BCC8)", __imp__sub_8243BCC8,
