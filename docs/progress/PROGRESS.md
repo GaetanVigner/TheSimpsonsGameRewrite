@@ -1,6 +1,6 @@
 # The Simpsons Game: rewrite progress
 
-Generated on 2026-12-26 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.1512 (9d039339). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
+Generated on 2026-12-30 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.1529 (0648ae22). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
 
 ![Progress](progress.svg)
 
@@ -11,10 +11,10 @@ Generated on 2026-12-26 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | System calls on `any360::sys` | 300 | 317 | 95% | all eight groups, by default in a build with `SIMPSONS_ANY360_DIR` (`--any360_sys_groups=none` for ReXGlue's kernel); levels, saves, sound and gamepad checked in game |
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | by default in a build with `SIMPSONS_ANY360_DIR` (`--any360_gpu=false` for ReXGlue's GPU); 60 FPS in gameplay and 30 on menus and loading screens (the game's own pacing), as with the runtime's GPU |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 20 | 57,959 | 0.03% | 0 more verified against the original in the sandbox |
+| Game functions rewritten in C++ | 22 | 57,959 | 0.04% | 0 more verified against the original in the sandbox |
 | Library functions (SDK, middleware) replaced | 124 | 16,243 | 0.8% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 7,672 | - | kept recompiled or relinked from the vendor's library, not rewritten |
-| Instructions of rewritten functions | 7,010 | 2,938,307 | 0.2% | PowerPC instructions of the original |
+| Instructions of rewritten functions | 7,094 | 2,938,307 | 0.2% | PowerPC instructions of the original |
 
 ## System calls
 
@@ -386,7 +386,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | code 823xxxxx | game | 8,301 | 263,262 | 2 | 0 | 8,299 | 0.02% |
 | code 828xxxxx | game | 8,143 | 256,060 | 1 | 0 | 8,142 | 0.01% |
 | code 822xxxxx | game | 10,169 | 208,097 | 0 | 0 | 10,169 | 0% |
-| code 826xxxxx | game | 4,752 | 121,323 | 8 | 0 | 4,744 | 0.2% |
+| code 826xxxxx | game | 4,752 | 121,323 | 10 | 0 | 4,742 | 0.2% |
 | code 82Axxxxx | game | 2,705 | 106,094 | 0 | 0 | 2,705 | 0% |
 | code 82Cxxxxx | game | 3,592 | 89,880 | 0 | 0 | 3,592 | 0% |
 | C runtime (CRT) | library | 1,091 | 54,874 | 24 | 0 | 1,067 | 2.2% |
@@ -400,7 +400,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | kernel import thunks | library | 96 | 220 | 0 | 0 | 96 | 0% |
 | library functions among the game code | library | 6 | 70 | 2 | 0 | 4 | 33% |
 
-<details><summary>The 145 rewritten functions</summary>
+<details><summary>The 147 rewritten functions</summary>
 
 | Address | Module | Instructions | Handler | File |
 |---|---|---|---|---|
@@ -500,6 +500,8 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `8269D8F8` | code 826xxxxx | 179 | `-` | freecam.cpp |
 | `826B7B70` | code 826xxxxx | 92 | `-` | frame_pacing.cpp |
 | `826B8068` | code 826xxxxx | 224 | `-` | frame_pacing.cpp |
+| `826BF970` | code 826xxxxx | 48 | `-` | glyph_adapter.cpp |
+| `826BFA30` | code 826xxxxx | 36 | `-` | glyph_adapter.cpp |
 | `826D5CB0` | code 826xxxxx | 20 | `-` | freecam.cpp |
 | `8270A590` | code 827xxxxx | 42 | `-` | crt_native.cpp |
 | `82718710` | code 827xxxxx | 30 | `-` | frame_pacing.cpp |
@@ -554,7 +556,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 
 ## Host
 
-Any360's own steps towards hosting a title without ReXGlue's runtime ([Any360 README](https://github.com/GaetanVigner/Any360#state)).
+Any360's own steps towards hosting a title without ReXGlue's runtime ([the state of each step](https://github.com/GaetanVigner/Any360/blob/main/docs/SYS_BINDING.md#state-of-each-step)).
 
 | Step | What | State |
 |---|---|---|

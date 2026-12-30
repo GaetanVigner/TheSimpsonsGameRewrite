@@ -32809,8 +32809,8 @@ address,module,kind,instructions,state,handler,file
 826BF840,code 826xxxxx,game,38,recompiled,,
 826BF8D8,code 826xxxxx,game,19,recompiled,,
 826BF928,code 826xxxxx,game,18,recompiled,,
-826BF970,code 826xxxxx,game,48,recompiled,,
-826BFA30,code 826xxxxx,game,36,recompiled,,
+826BF970,code 826xxxxx,game,48,native,,glyph_adapter.cpp
+826BFA30,code 826xxxxx,game,36,native,,glyph_adapter.cpp
 826BFAC0,code 826xxxxx,game,23,recompiled,,
 826BFB20,code 826xxxxx,game,27,recompiled,,
 826BFB90,code 826xxxxx,game,189,recompiled,,

@@ -1,6 +1,6 @@
 # The Simpsons Game: roadmap
 
-Generated on 2026-12-26 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
+Generated on 2026-12-30 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
 
 ## 1. System calls on any360::sys
 
@@ -73,7 +73,7 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 
 ## 5. Game code as portable C++
 
-57,939 of 57,959 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
+57,937 of 57,959 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
 
 | Module | Functions left | Instructions left | Rewritten | Verified |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 | code 827xxxxx | 8,997 | 269,963 | 5 | 0 |
 | code 823xxxxx | 8,299 | 263,241 | 2 | 0 |
 | code 828xxxxx | 8,142 | 256,017 | 1 | 0 |
-| code 826xxxxx | 4,744 | 120,591 | 8 | 0 |
+| code 826xxxxx | 4,742 | 120,507 | 10 | 0 |
 | code 82Cxxxxx | 3,592 | 89,880 | 0 | 0 |
 | code 82Axxxxx | 2,705 | 106,094 | 0 | 0 |
 | code 824xxxxx | 945 | 51,037 | 0 | 0 |
