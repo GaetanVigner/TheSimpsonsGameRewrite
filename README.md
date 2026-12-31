@@ -4,8 +4,8 @@
 **The Simpsons Game on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It follows [YesterMester's port](https://github.com/YesterMester/TheSimpsonsGameRecomp) (v0.0.6.5, for Linux, Steam Deck and Windows) and takes it one step further: off the Xbox 360 emulation layers, until nothing of the console or of the ReXGlue runtime is left under the game.
 
 <!-- title_readme:header end -->
-<!-- title_readme:badges begin c4c9e962 -->
-[![Latest release](https://img.shields.io/github/v/release/GaetanVigner/TheSimpsonsGameRewrite?label=release)](https://github.com/GaetanVigner/TheSimpsonsGameRewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.1073-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey) [![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3803-the-simpsons-game/)
+<!-- title_readme:badges begin 59a11946 -->
+[![Latest release](https://img.shields.io/github/v/release/GaetanVigner/TheSimpsonsGameRewrite?label=release)](https://github.com/GaetanVigner/TheSimpsonsGameRewrite/releases/latest) [![Any360](https://img.shields.io/badge/Any360-0.1.1553-blue)](https://github.com/GaetanVigner/Any360) ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey) [![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3803-the-simpsons-game/)
 
 <!-- title_readme:badges end -->
 <!-- title_readme:screenshots begin 91c4a781 -->
@@ -68,7 +68,7 @@ Frame rate uncapped, the same route every launch (tools/any360-route.txt: menus,
 Updated 2026-12-30, built and tested with Any360 0.1.1529 (0648ae22). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
-<!-- title_readme:stages begin e5462cad -->
+<!-- title_readme:stages begin 25f7f803 -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
 | Step | What runs under the game | State here |
